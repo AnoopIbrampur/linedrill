@@ -19,6 +19,7 @@ import { scandinavian } from "./scandinavian";
 import { kingsIndian } from "./kingsIndian";
 import { nimzo } from "./nimzo";
 import { slav } from "./slav";
+import { openGamesBlack } from "./openGamesBlack";
 
 export const STARTERS: Starter[] = [
   italian,
@@ -39,6 +40,7 @@ export const STARTERS: Starter[] = [
   kingsIndian,
   nimzo,
   slav,
+  openGamesBlack,
 ];
 
 /** Seeded into a brand-new user's list; the rest live in the library. */
