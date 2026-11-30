@@ -5,12 +5,14 @@ import { italian } from "./italian";
 import { london } from "./london";
 import { caroKann } from "./caroKann";
 import { qgd } from "./qgd";
+import { ruyLopez } from "./ruyLopez";
 
 export const STARTERS: Starter[] = [
   italian,
   london,
   caroKann,
   qgd,
+  ruyLopez,
 ];
 
 /** Seeded into a brand-new user's list; the rest live in the library. */
