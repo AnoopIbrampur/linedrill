@@ -294,3 +294,29 @@ export function chooseMove(fen: string, level: Level, opts: { rng?: () => number
 
 /** Position key for book lookups: placement, side, castling, en passant (no move counters). */
 export const posKey = (fen: string) => fen.split(" ").slice(0, 4).join(" ");
+
+export interface Analysis {
+  /** Best move for the side to move (null if the game is over). */
+  san: string | null;
+  /** Score in centipawns from White's point of view. */
+  cp: number;
+  /** Moves until mate: positive = White mates, negative = Black mates. */
+  mate?: number;
+  depth: number;
+}
+
+/** Full-strength look at a position, for the eval bar and hints. */
+export function analyze(fen: string, timeMs = 900): Analysis {
+  const chess = new Chess(fen);
+  const white = chess.turn() === "w" ? 1 : -1;
+  if (chess.isCheckmate()) return { san: null, cp: -white * MATE, mate: 0, depth: 0 };
+  if (chess.isGameOver()) return { san: null, cp: 0, depth: 0 };
+  const { moves, depth } = scoreMoves(fen, { maxDepth: 8, timeMs, quiescence: true, margin: 1 });
+  const best = moves[0];
+  const out: Analysis = { san: best.san, cp: white * best.score, depth };
+  if (Math.abs(best.score) > MATE - 100) {
+    const plies = MATE - Math.abs(best.score); // plies to mate, from the side to move
+    out.mate = white * Math.sign(best.score) * Math.ceil(plies / 2);
+  }
+  return out;
+}

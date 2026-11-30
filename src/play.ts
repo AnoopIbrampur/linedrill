@@ -131,13 +131,14 @@ export function renderPlay() {
     const fen = board.fen;
     const started = Date.now();
     const onReply = (e: MessageEvent<BotReply>) => {
-      if (e.data.id !== id) return;
+      if (e.data.kind !== "move" || e.data.id !== id) return;
       worker.removeEventListener("message", onReply);
+      const san = e.data.san;
       // a beginner that answers instantly feels robotic: always "think" a little
       const wait = Math.max(0, 450 + Math.random() * 400 - (Date.now() - started));
       setTimeout(async () => {
-        if (!alive || g !== gameId || id !== reqId || board.fen !== fen || !e.data.san) return;
-        await board.play(e.data.san);
+        if (!alive || g !== gameId || id !== reqId || board.fen !== fen || !san) return;
+        await board.play(san);
         if (!alive || g !== gameId) return;
             const r = gameOver();
         if (r) return finish(r);
@@ -146,7 +147,7 @@ export function renderPlay() {
       }, wait);
     };
     worker.addEventListener("message", onReply);
-    worker.postMessage({ id, fen, level: gameLevel } satisfies BotRequest);
+    worker.postMessage({ kind: "move", id, fen, level: gameLevel } satisfies BotRequest);
   }
 
   async function newGame() {

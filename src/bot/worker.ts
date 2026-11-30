@@ -1,12 +1,13 @@
 // Runs the engine off the main thread so the board stays smooth while the bot thinks.
-import { chooseMove, type Level } from "./engine";
+import { analyze, chooseMove, type Analysis, type Level } from "./engine";
 import { bookMoves } from "./book";
 
-export interface BotRequest { id: number; fen: string; level: Level }
-export interface BotReply { id: number; fen: string; san: string | null }
+export type BotRequest = { kind: "move"; id: number; fen: string; level: Level } | { kind: "analyze"; id: number; fen: string };
+export type BotReply = { kind: "move"; id: number; fen: string; san: string | null } | { kind: "analyze"; id: number; fen: string; analysis: Analysis };
 
 self.onmessage = (e: MessageEvent<BotRequest>) => {
-  const { id, fen, level } = e.data;
-  const m = chooseMove(fen, level, { book: bookMoves });
-  (self as unknown as Worker).postMessage({ id, fen, san: m?.san ?? null } satisfies BotReply);
+  const r = e.data;
+  const post = (m: BotReply) => (self as unknown as Worker).postMessage(m);
+  if (r.kind === "analyze") post({ kind: "analyze", id: r.id, fen: r.fen, analysis: analyze(r.fen) });
+  else post({ kind: "move", id: r.id, fen: r.fen, san: chooseMove(r.fen, r.level, { book: bookMoves })?.san ?? null });
 };

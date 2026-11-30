@@ -94,3 +94,21 @@ describe("bookMoves", () => {
     expect(bookMoves(odd.fen())).toEqual([]);
   });
 });
+
+describe("analyze", () => {
+  it("reports scores from White's view and finds mates", async () => {
+    const { analyze } = await import("./engine");
+    expect(analyze(new Chess().fen(), 300).cp).toBeLessThan(80);
+    const m1 = analyze("6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1", 500);
+    expect(m1).toMatchObject({ san: "Re8#", mate: 1 });
+    // Same idea with Black to mate: score must be negative for White.
+    const m1b = analyze("4r1k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1", 500);
+    expect(m1b.san).toBe("Re1#");
+    expect(m1b.mate).toBe(-1);
+    // Black up a queen, Black to move: White's view is very negative.
+    expect(analyze("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNB1KBNR b KQkq - 0 1", 300).cp).toBeLessThan(-700);
+    const mated = analyze("rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3");
+    expect(mated).toMatchObject({ san: null, mate: 0 });
+    expect(mated.cp).toBeLessThan(0);
+  }, 20000);
+});
