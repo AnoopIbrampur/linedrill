@@ -2,7 +2,7 @@ import type { Starter } from "./types";
 
 export const petrov: Starter = {
   id: "starter-petrov",
-  name: "Petrov Defence",
+  name: "Petrov Defense",
   side: "b",
   tags: ["vs 1.e4", "solid", "symmetrical"],
   blurb: "1...e5 2...Nf6: counterattack e4 instead of defending e5. Rock-solid and hard to crack.",

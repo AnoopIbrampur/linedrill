@@ -2,7 +2,7 @@ import type { Starter } from "./types";
 
 export const grunfeld: Starter = {
   id: "starter-grunfeld",
-  name: "Grünfeld Defence",
+  name: "Grünfeld Defense",
   side: "b",
   tags: ["vs 1.d4", "dynamic", "fianchetto"],
   blurb: "Let White build a big centre, then blast it with ...c5, ...Bg7 and piece pressure on d4.",
