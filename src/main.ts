@@ -4,6 +4,7 @@ import { app, addStarter, createRepertoire, download, esc, go, pieceIcon, repByI
 import { STARTERS, DEFAULT_STARTERS } from "./starters";
 import { renderTrain, stopTraining, type Mode } from "./train";
 import { renderEditor, stopEditor } from "./editor";
+import { renderLibrary } from "./library";
 import { listLines, toPgn, countNodes } from "./tree";
 import { fetchStudyPgn, setToken } from "./lichess";
 
@@ -46,13 +47,12 @@ function home() {
         </a>`;
       })
       .join("")}
-    ${!reps.length ? `<p class="muted">No repertoires yet. Create one or add a starter below.</p>` : ""}
+    ${!reps.length ? `<p class="muted">No repertoires yet. Create one or add some from the library below.</p>` : ""}
   </div>
-  ${missing.length ? `<div class="section-head"><h2>Starter repertoires</h2></div>
-  <div class="cards">${missing
-    .map((s) => `<div class="card ghost"><div class="card-top">${pieceIcon(s.side)}<span class="pill ${s.side}">${s.side === "w" ? "White" : "Black"}</span></div><h3>${esc(s.name)}</h3><p class="muted small">${esc(s.blurb)}</p><button class="btn" data-add="${s.id}">Add</button></div>`)
-    .join("")}</div>` : ""}`;
-  app().querySelectorAll<HTMLButtonElement>("[data-add]").forEach((b) => (b.onclick = () => { addStarter(b.dataset.add!); home(); }));
+  <a class="lib-banner" href="#/library">
+    <div><b>Opening library</b><span class="muted small">${STARTERS.length} ready-made repertoires · ${missing.length} not added yet</span></div>
+    <span class="btn">Browse →</span>
+  </a>`;
 }
 
 function repPage(id: string) {
@@ -253,6 +253,7 @@ function route() {
     case "edit": return renderEditor(parts[1], parts[2] ? decodeURIComponent(parts[2]).split(" ").filter(Boolean) : undefined);
     case "new": return newPage();
     case "settings": return settingsPage();
+    case "library": return renderLibrary();
     default: return home();
   }
 }

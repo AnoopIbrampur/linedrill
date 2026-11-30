@@ -90,6 +90,21 @@ table.lines { width: 100%; border-collapse: collapse; }
 .gap-item { display: flex; justify-content: space-between; background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; text-decoration: none; }
 .gap-item:hover { border-color: var(--accent); }
 
+/* Library */
+.lib-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 26px; padding: 18px; background: linear-gradient(120deg, #2a2412, var(--bg2)); border: 1px solid #4a3c18; border-radius: var(--radius); text-decoration: none; }
+.lib-banner div { display: flex; flex-direction: column; gap: 2px; }
+.lib-banner:hover { border-color: var(--accent); }
+.lib-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 14px 0 8px; }
+.lib-controls input { max-width: 360px; }
+.seg-btns { display: flex; gap: 6px; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.tag-chip { font-family: inherit; font-size: .8rem; }
+.small-tags { margin: 4px 0 12px; }
+.mini-tag { font-size: .72rem; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px; }
+.lib-lines { margin-left: auto; }
+#lib-cards .card { display: flex; flex-direction: column; }
+#lib-cards .card > .btn { margin-top: auto; align-self: flex-start; }
+
 /* Training layout */
 .train { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
 .board-col { width: 100%; max-width: min(78vh, 760px); justify-self: center; }
