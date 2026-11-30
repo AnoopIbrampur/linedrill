@@ -24,6 +24,7 @@ import { pirc } from "./pirc";
 import { dutch } from "./dutch";
 import { catalan } from "./catalan";
 import { grunfeld } from "./grunfeld";
+import { reti } from "./reti";
 
 export const STARTERS: Starter[] = [
   italian,
@@ -49,6 +50,7 @@ export const STARTERS: Starter[] = [
   dutch,
   catalan,
   grunfeld,
+  reti,
 ];
 
 /** Seeded into a brand-new user's list; the rest live in the library. */
