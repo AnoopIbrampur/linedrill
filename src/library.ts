@@ -25,12 +25,13 @@ export function renderLibrary() {
   <h1>Opening library</h1>
   <p class="muted">${STARTERS.length} ready-made repertoires with notes. Add one, then train it or edit it to taste.</p>
   <div class="lib-controls">
-    <div class="seg-btns" role="tablist">
-      ${(["all", "w", "b"] as const).map((v) => `<button class="chip ${side === v ? "on" : ""}" data-side="${v}">${v === "all" ? "All" : v === "w" ? "As White" : "As Black"}</button>`).join("")}
+    <div class="seg-btns" role="group" aria-label="Side">
+      ${(["all", "w", "b"] as const).map((v) => `<button class="chip ${side === v ? "on" : ""}" aria-pressed="${side === v}" data-side="${v}">${v === "all" ? "All" : v === "w" ? "As White" : "As Black"}</button>`).join("")}
     </div>
-    <input id="lib-q" type="search" placeholder="Search openings, e.g. Sicilian, gambit" value="${esc(query)}" />
+    <label class="search">${icon("search")}<input id="lib-q" type="search" aria-label="Search openings" placeholder="Search: Sicilian, gambit, 1.d4…" value="${esc(query)}" /></label>
+    <span class="muted small" id="lib-count" aria-live="polite"></span>
   </div>
-  <div class="tag-row">${allTags.map((t) => `<button class="chip tag-chip ${tag === t ? "on" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+  <div class="tag-row">${allTags.map((t) => `<button class="chip tag-chip ${tag === t ? "on" : ""}" aria-pressed="${tag === t}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}</div>
   <div class="cards" id="lib-cards"></div>`;
 
   const draw = () => {
@@ -42,6 +43,7 @@ export function renderLibrary() {
         (!q || `${s.name} ${s.blurb} ${s.tags.join(" ")}`.toLowerCase().includes(q)),
     );
     const el = document.getElementById("lib-cards")!;
+    document.getElementById("lib-count")!.textContent = `${list.length} of ${STARTERS.length}`;
     el.innerHTML = list.length
       ? list
           .map((s) => {
@@ -51,7 +53,7 @@ export function renderLibrary() {
               <h3>${esc(s.name)}</h3>
               <p class="muted small">${esc(s.blurb)}</p>
               <div class="tag-row small-tags">${s.tags.map((t) => `<span class="mini-tag">${esc(t)}</span>`).join("")}</div>
-              ${added ? `<a class="btn" href="#/rep/${s.id}">Added ✓ Open</a>` : `<button class="btn primary" data-add="${s.id}">Add to my repertoires</button>`}
+              ${added ? `<a class="btn" href="#/rep/${s.id}">${icon("check")}Added · Open</a>` : `<button class="btn primary" data-add="${s.id}">${icon("plus")}Add to my repertoires</button>`}
             </div>`;
           })
           .join("")

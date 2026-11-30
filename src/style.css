@@ -273,7 +273,7 @@ select { appearance: none; background: var(--surface-2) url("data:image/svg+xml,
 .small-tags { margin: var(--s1) 0 var(--s4); }
 .mini-tag { font-size: 0.72rem; color: var(--muted); background: var(--fill); border-radius: var(--r-pill); padding: 3px 8px; }
 .lib-lines { margin-left: auto; font-variant-numeric: tabular-nums; }
-#lib-cards .card { display: flex; flex-direction: column; }
+#lib-cards .card { display: flex; flex-direction: column; min-height: 230px; }
 #lib-cards .card p { flex: 0 0 auto; }
 #lib-cards .card > .btn { margin-top: auto; align-self: flex-start; }
 
