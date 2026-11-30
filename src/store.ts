@@ -1,6 +1,6 @@
 // Persistence (localStorage) + FSRS scheduling per line.
 import { createEmptyCard, fsrs, Rating, type Card, type Grade } from "ts-fsrs";
-import type { Repertoire } from "./tree";
+import { listLines, reconcileProgress, type Repertoire } from "./tree";
 
 const KEY = "linedrill:v1";
 const scheduler = fsrs({ enable_fuzz: true });
@@ -140,6 +140,14 @@ export function streak(): number {
     d.setDate(d.getDate() - 1);
   }
   return n;
+}
+
+/** Keep review history when a learned line is extended or trimmed in the editor. */
+export function reconcile(rep: Repertoire) {
+  const prog = progressOf(rep.id);
+  const ids = listLines(rep).map((l) => l.id);
+  // carried-over lines are due now so the new tail gets reviewed soon
+  if (reconcileProgress(prog, ids, (st) => ({ ...st, card: { ...st.card, due: new Date() } }))) save();
 }
 
 export { Rating };

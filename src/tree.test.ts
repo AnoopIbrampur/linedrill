@@ -62,3 +62,38 @@ describe("starter repertoires", () => {
     });
   }
 });
+
+import { reconcileProgress, cleanComment } from "./tree";
+
+describe("reconcileProgress", () => {
+  const fresh = (s: { reviews: number; due: number }) => ({ ...s, due: 0 });
+  it("carries a learned line's state to its extension", () => {
+    const r = rep("1. e4 e5 2. Nf3 *");
+    const prog: Record<string, { reviews: number; due: number }> = { "e4 e5 Nf3": { reviews: 5, due: 999 } };
+    parsePgn("1. e4 e5 2. Nf3 Nc6 3. Bb5 *", r.root); // extend by an opponent+user pair
+    const ids = listLines(r).map((l) => l.id);
+    expect(reconcileProgress(prog, ids, fresh)).toBe(true);
+    expect(prog["e4 e5 Nf3 Nc6 Bb5"]).toEqual({ reviews: 5, due: 0 });
+    expect(prog["e4 e5 Nf3"]).toBeUndefined();
+  });
+  it("splits to every branch when a leaf gains multiple replies", () => {
+    const r = rep("1. e4 e5 2. Nf3 Nc6 (2... d6 3. d4) 3. Bb5 *");
+    const prog = { "e4 e5 Nf3": { reviews: 2, due: 9 } };
+    reconcileProgress(prog, listLines(r).map((l) => l.id), fresh);
+    expect(Object.keys(prog).sort()).toEqual(["e4 e5 Nf3 Nc6 Bb5", "e4 e5 Nf3 d6 d4"]);
+  });
+  it("keeps state of pruned lines and leaves matching ids alone", () => {
+    const prog = { "d4 d5 c4": { reviews: 1, due: 1 }, "e4 e5 Nf3": { reviews: 3, due: 3 } };
+    expect(reconcileProgress(prog, ["e4 e5 Nf3"], fresh)).toBe(false);
+    expect(prog["d4 d5 c4"].reviews).toBe(1);
+  });
+});
+
+describe("cleanComment", () => {
+  it("strips lichess arrows/evals but keeps text", () => {
+    expect(cleanComment("[%cal Gc2c4,Re2e4] Take space. [%eval 0.31]")).toBe("Take space.");
+    expect(cleanComment("[%csl Gd5]")).toBeUndefined();
+    const r = rep("1. d4 {[%cal Gc2c4] Take space.} d5 *");
+    expect(r.root[0].comment).toBe("Take space.");
+  });
+});

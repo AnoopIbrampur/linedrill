@@ -67,7 +67,7 @@ function walk(moves: PgnMove[], siblings: MoveNode[], fen: string, warnings: str
   let curFen = fen;
   for (const m of moves) {
     const chess = new Chess(curFen);
-    const node = addMove(curSiblings, chess, m.notation.notation, m.commentAfter);
+    const node = addMove(curSiblings, chess, m.notation.notation, cleanComment(m.commentAfter));
     // Variations are alternatives to `m`, played from the position before it (added after the main move so it stays first).
     for (const v of m.variations || []) walk(v, curSiblings, curFen, warnings);
     if (!node) {
@@ -177,4 +177,33 @@ export function toPgn(rep: Repertoire): string {
   };
   const tags = `[Event "${rep.name.replace(/"/g, "'")}"]\n[Site "LineDrill"]\n[Result "*"]\n\n`;
   return tags + moveText(rep.root, 0, false) + " *\n";
+}
+
+/**
+ * Line ids are SAN paths, so extending or trimming a line changes its id.
+ * Carry review state from orphaned ids to the lines that replaced them.
+ * `fresh(state)` lets the caller mark carried-over state for prompt review.
+ * Returns true if anything changed.
+ */
+export function reconcileProgress<T>(prog: Record<string, T>, lineIds: string[], fresh: (s: T) => T): boolean {
+  const current = new Set(lineIds);
+  let changed = false;
+  for (const old of Object.keys(prog)) {
+    if (current.has(old)) continue;
+    const longer = lineIds.filter((id) => id.startsWith(old + " "));
+    const shorter = lineIds.filter((id) => old.startsWith(id + " "));
+    const targets = (longer.length ? longer : shorter).filter((id) => !(id in prog));
+    if (!longer.length && !shorter.length) continue; // pruned: keep, it comes back if re-added
+    for (const id of targets) prog[id] = fresh(prog[old]);
+    delete prog[old];
+    changed = true;
+  }
+  return changed;
+}
+
+/** Strip Lichess study markup like [%cal Gc2c4] [%csl Re5] [%eval 0.3] [%clk 0:01:00] from comments. */
+export function cleanComment(c: string | undefined): string | undefined {
+  if (!c) return undefined;
+  const s = c.replace(/\[%[^\]]*\]/g, "").replace(/\s+/g, " ").trim();
+  return s || undefined;
 }

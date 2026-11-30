@@ -1,4 +1,4 @@
-import { data, progressOf, save } from "./store";
+import { data, progressOf, reconcile, save } from "./store";
 import { listLines, parsePgn, uid, type Line, type Repertoire } from "./tree";
 import { STARTERS } from "./starters";
 
@@ -25,6 +25,7 @@ export interface RepStats {
 }
 
 export function repStats(rep: Repertoire): RepStats {
+  reconcile(rep);
   const lines = listLines(rep);
   const prog = progressOf(rep.id);
   const now = Date.now();
