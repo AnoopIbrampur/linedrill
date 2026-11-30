@@ -75,7 +75,7 @@ function shell(rep: Repertoire, mode: Mode): Ctx {
     if (navKey(e, board)) return;
     if (e.key === "h" || e.key === "H") ctx.runner?.hint();
     if (e.key === "Enter") (ctx.actions.querySelector("[data-primary]") as HTMLButtonElement | null)?.click();
-    if (e.key === "Escape") go(`#/rep/${rep.id}`);
+    if (e.key === "Escape" && !board.cancelPremove()) go(`#/rep/${rep.id}`);
   };
   window.addEventListener("keydown", onKey);
   cleanup = () => {

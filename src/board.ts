@@ -8,6 +8,9 @@ import { Arrows, ARROW_TYPE } from "cm-chessboard/src/extensions/arrows/Arrows.j
 import { Chess, type Move } from "chess.js";
 import type { Side } from "./tree";
 import { sfx } from "./sfx";
+import { data } from "./store";
+
+const PREMOVE = { class: "marker-premove", slice: "markerSquare" };
 
 export type MoveHandler = (move: Move) => void;
 
@@ -35,6 +38,8 @@ export class Board {
   private side: Side = "w";
   private saved: { arrows: any[]; markers: any[] } | null = null;
   private listeners: (() => void)[] = [];
+  /** A move queued while the opponent is to move; played as soon as it's your turn (if legal). */
+  premove: { from: string; to: string } | null = null;
   /** Called when the user presses "forward" while already at the latest move. */
   onForwardAtLive: (() => void) | null = null;
 
@@ -49,11 +54,65 @@ export class Board {
       style: {
         cssClass: "linedrill",
         borderType: BORDER_TYPE.none,
-        pieces: { file: "pieces/staunty.svg" },
+        pieces: { file: `pieces/${data.settings.pieceSet === "standard" ? "standard" : "staunty"}.svg` },
         animationDuration: 220,
       },
       extensions: [{ class: Markers, props: { autoMarkers: MARKER_TYPE.square } }, { class: Arrows }],
     });
+    // Right-click cancels a premove, like on chess.com.
+    el.addEventListener("contextmenu", (e) => {
+      if (!this.premove) return;
+      e.preventDefault();
+      this.cancelPremove();
+    });
+  }
+
+  // ---- premoves ----
+  private canPremove() {
+    return data.settings.premoves !== false && this.inputSide !== null && this.chess.turn() !== this.inputSide && this.live;
+  }
+
+  /** Squares a piece could go to if it were its side's turn (pseudo-legal, as premoves are). */
+  private premoveTargets(from: string): string[] {
+    const parts = this.chess.fen().split(" ");
+    parts[1] = parts[1] === "w" ? "b" : "w";
+    parts[3] = "-";
+    try {
+      const c = new Chess(parts.join(" "), { skipValidation: true });
+      return c.moves({ square: from as never, verbose: true }).map((m) => m.to);
+    } catch {
+      return [];
+    }
+  }
+
+  private setPremove(from: string, to: string) {
+    this.cancelPremove();
+    this.premove = { from, to };
+    this.cb.addMarker(PREMOVE, from);
+    this.cb.addMarker(PREMOVE, to);
+  }
+
+  cancelPremove() {
+    if (!this.premove) return false;
+    this.premove = null;
+    this.cb.removeMarkers(PREMOVE);
+    return true;
+  }
+
+  /** If a premove is waiting and it's now legal, play it and hand it to `onMove`. */
+  private firePremove(onMove: MoveHandler) {
+    const pm = this.premove;
+    if (!pm) return;
+    this.cancelPremove();
+    let mv: Move;
+    try {
+      mv = this.chess.move({ from: pm.from, to: pm.to, promotion: "q" });
+    } catch {
+      return; // no longer legal: drop it quietly
+    }
+    this.accepting = false;
+    this.record(mv);
+    this.cb.setPosition(this.chess.fen(), true).then(() => onMove(mv));
   }
 
   get fen() {
@@ -70,6 +129,8 @@ export class Board {
     this.history = [];
     this.view = 0;
     this.saved = null;
+    this.premove = null;
+    this.cb.removeMarkers(PREMOVE);
     this.clearAnnotations();
     await this.cb.setPosition(this.chess.fen(), false);
     this.emit();
@@ -223,6 +284,7 @@ export class Board {
     this.onMove = onMove;
     this.inputSide = side;
     this.accepting = true;
+    if (this.premove && this.chess.turn() === side) this.firePremove(onMove);
     if (this.inputOn) return;
     this.inputOn = true;
     this.cb.enableMoveInput((ev: any) => {
@@ -233,11 +295,19 @@ export class Board {
             this.goto(this.history.length);
             return false;
           }
-          if (!this.accepting || this.chess.turn() !== this.inputSide) return false;
+          if (!this.accepting || this.chess.turn() !== this.inputSide) {
+            // opponent to move: allow picking up your own piece to queue a premove
+            if (!this.canPremove()) return false;
+            const p = this.chess.get(ev.squareFrom);
+            return !!p && p.color === this.inputSide && this.premoveTargets(ev.squareFrom).length > 0;
+          }
           return this.chess.moves({ square: ev.squareFrom, verbose: true }).length > 0;
         }
         case INPUT_EVENT_TYPE.validateMoveInput: {
-          if (!this.accepting) return false;
+          if (!this.accepting || this.chess.turn() !== this.inputSide) {
+            if (this.canPremove() && this.premoveTargets(ev.squareFrom).includes(ev.squareTo)) this.setPremove(ev.squareFrom, ev.squareTo);
+            return false; // the piece snaps back; the queued move shows as highlighted squares
+          }
           const legal = this.chess.moves({ square: ev.squareFrom, verbose: true }).find((m) => m.to === ev.squareTo);
           if (!legal) return false; // illegal, or re-selecting a friendly piece
           this.accepting = false;

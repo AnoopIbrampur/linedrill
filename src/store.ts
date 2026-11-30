@@ -16,7 +16,7 @@ export interface Data {
   repertoires: Repertoire[];
   // progress[repId][lineId]
   progress: Record<string, Record<string, LineState>>;
-  settings: { lichessToken?: string; sound?: boolean; autoplayDelay?: number };
+  settings: { lichessToken?: string; sound?: boolean; autoplayDelay?: number; premoves?: boolean; boardTheme?: string; pieceSet?: string };
   stats: {
     days: Record<string, number>; // yyyy-mm-dd -> lines trained
     timeTrialBest: Record<string, number>;
