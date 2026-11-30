@@ -66,6 +66,7 @@ function repPage(id: string) {
     { m: "practice", t: "Practice", d: "Spaced repetition", badge: s.due.length ? `${s.due.length} due` : s.nextDue ? relTime(s.nextDue) : "" },
     { m: "drill", t: "Drill", d: "Random reps, unscheduled" },
     { m: "trial", t: "Time Trial", d: "2 minutes, max score", badge: data.stats.timeTrialBest[rep.id] ? `best ${data.stats.timeTrialBest[rep.id]}` : "" },
+    { m: "puzzles", t: "Puzzles", d: "Find your move, no history", badge: data.stats.puzzleBest[rep.id] ? `best streak ${data.stats.puzzleBest[rep.id]}` : "" },
     { m: "arena", t: "Arena", d: "Rated vs real-player moves", badge: s.learned.length >= 2 ? `${Math.round(rep.arenaRating ?? 950)}` : "🔒 learn 2 lines", locked: s.learned.length < 2 },
   ];
   app().innerHTML = `
