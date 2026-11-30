@@ -47,11 +47,11 @@ function home() {
     <div class="kpis">
       <div class="kpi"><b>${due}</b><span>due now</span></div>
       <div class="kpi"><b>${fresh}</b><span>new lines</span></div>
-      <div class="kpi"><b>${st}</b><span>day streak${st ? " 🔥" : ""}</span></div>
+      <div class="kpi"><b>${st}</b><span>${st ? icon("flame") : ""}day streak</span></div>
       <div class="kpi"><b>${trainedToday}</b><span>lines today</span></div>
     </div>
   </section>
-  <div class="section-head"><h2>Your repertoires</h2><a class="btn primary" href="#/new">+ New repertoire</a></div>
+  <div class="section-head"><h2>Your repertoires</h2><a class="btn primary" href="#/new">${icon("plus")}New repertoire</a></div>
   <div class="cards">
     ${reps
       .map(({ r, s }) => {
@@ -68,7 +68,7 @@ function home() {
   </div>
   <a class="lib-banner" href="#/library">
     <div><b>Opening library</b><span class="muted small">${STARTERS.length} ready-made repertoires · ${missing.length} not added yet</span></div>
-    <span class="btn">Browse →</span>
+    <span class="btn">Browse${icon("chevronRight")}</span>
   </a>`;
 }
 
@@ -84,10 +84,10 @@ function repPage(id: string) {
     { m: "drill", t: "Drill", d: "Random reps, unscheduled" },
     { m: "trial", t: "Time Trial", d: "2 minutes, max score", badge: data.stats.timeTrialBest[rep.id] ? `best ${data.stats.timeTrialBest[rep.id]}` : "" },
     { m: "puzzles", t: "Puzzles", d: "Find your move, no history", badge: data.stats.puzzleBest[rep.id] ? `best streak ${data.stats.puzzleBest[rep.id]}` : "" },
-    { m: "arena", t: "Arena", d: "Rated vs real-player moves", badge: s.learned.length >= 2 ? `${Math.round(rep.arenaRating ?? 950)}` : "🔒 learn 2 lines", locked: s.learned.length < 2 },
+    { m: "arena", t: "Arena", d: "Rated vs real-player moves", badge: s.learned.length >= 2 ? `${Math.round(rep.arenaRating ?? 950)}` : `${icon("lock")} learn 2 lines`, locked: s.learned.length < 2 },
   ];
   app().innerHTML = `
-  <a class="back" href="#/">← All repertoires</a>
+  <a class="back" href="#/">${icon("chevronLeft")}Repertoires</a>
   <div class="rep-head">
     <div>
       <h1>${esc(rep.name)} <span class="pill ${rep.side}">${sideLabel(rep)}</span></h1>
@@ -144,7 +144,7 @@ function repPage(id: string) {
 
 function newPage() {
   app().innerHTML = `
-  <a class="back" href="#/">← All repertoires</a>
+  <a class="back" href="#/">${icon("chevronLeft")}Repertoires</a>
   <h1>New repertoire</h1>
   <form id="f" class="form">
     <label class="lbl">Name</label>
@@ -211,7 +211,7 @@ function newPage() {
 function settingsPage() {
   const s = data.settings;
   app().innerHTML = `
-  <a class="back" href="#/">← Home</a>
+  <a class="back" href="#/">${icon("chevronLeft")}Repertoires</a>
   <h1>Settings</h1>
   <div class="form">
     <label class="lbl">Lichess personal token (optional)</label>

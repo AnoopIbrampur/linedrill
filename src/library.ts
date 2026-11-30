@@ -3,6 +3,7 @@ import { STARTERS, type Starter } from "./starters";
 import { listLines, parsePgn } from "./tree";
 import { data } from "./store";
 import { addStarter, app, esc, pieceIcon, toast } from "./ui";
+import { icon } from "./icons";
 
 const lineCounts = new Map<string, number>();
 function linesIn(s: Starter): number {
@@ -20,7 +21,7 @@ let tag = "";
 export function renderLibrary() {
   const allTags = [...new Set(STARTERS.flatMap((s) => s.tags))].sort();
   app().innerHTML = `
-  <a class="back" href="#/">← Home</a>
+  <a class="back" href="#/">${icon("chevronLeft")}Home</a>
   <h1>Opening library</h1>
   <p class="muted">${STARTERS.length} ready-made repertoires with notes. Add one, then train it or edit it to taste.</p>
   <div class="lib-controls">

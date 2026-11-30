@@ -6,6 +6,7 @@ import { app, esc, repById, repStats, go, sideLabel } from "./ui";
 import { childrenAt, pickPuzzle, sideOfPly, type Line, type Repertoire, type MoveNode } from "./tree";
 import { explorerMoves, hasExplorer, total, ExplorerAuthError } from "./lichess";
 import { sfx } from "./sfx";
+import { icon } from "./icons";
 
 export type Mode = "learn" | "practice" | "drill" | "trial" | "puzzles" | "arena";
 
@@ -40,7 +41,7 @@ function shell(rep: Repertoire, mode: Mode): Ctx {
   <div class="train">
     <div class="board-col"><div id="board" class="board"></div></div>
     <aside class="panel">
-      <a class="back" href="#/rep/${rep.id}">← ${esc(rep.name)}</a>
+      <a class="back" href="#/rep/${rep.id}">${icon("chevronLeft")}${esc(rep.name)}</a>
       <h2>${info.title} <span class="pill ${rep.side}">${sideLabel(rep)}</span></h2>
       <p class="muted small">${info.sub}</p>
       <div id="status" class="status"></div>
@@ -139,7 +140,7 @@ async function learn(ctx: Ctx) {
   const queue = repStats(ctx.rep).fresh;
   const total = queue.length;
   if (!total) {
-    ctx.status.innerHTML = `<div class="big">All lines learned 🎉</div>`;
+    ctx.status.innerHTML = `<div class="big">${icon("checkCircle")} All lines learned</div>`;
     return buttons(ctx, [
       { label: "Practice due lines", primary: true, onClick: () => go(`#/train/${ctx.rep.id}/practice`) },
       { label: "Drill", onClick: () => go(`#/train/${ctx.rep.id}/drill`) },
@@ -279,7 +280,7 @@ async function trial(ctx: Ctx) {
       const record = score > prev;
       if (record) { data.stats.timeTrialBest[ctx.rep.id] = score; save(); sfx.win(); }
       clearFeed(ctx);
-      ctx.status.innerHTML = `<div class="big">${score} points</div><p>${record ? "New best! 🏆" : `Best: ${prev}`} · ${mistakes} mistake${mistakes === 1 ? "" : "s"}</p>`;
+      ctx.status.innerHTML = `<div class="big">${score} points</div><p>${record ? `${icon("award")} New best!` : `Best: ${prev}`} · ${mistakes} mistake${mistakes === 1 ? "" : "s"}</p>`;
       buttons(ctx, [{ label: "Play again", primary: true, onClick: run }]);
     };
     const nextLine = async () => {
@@ -354,7 +355,7 @@ function expected(rating: number, opp: number) {
 async function arena(ctx: Ctx) {
   const st = repStats(ctx.rep);
   if (st.learned.length < 2) {
-    ctx.status.innerHTML = `<div class="big">🔒 Locked</div><p>Learn at least 2 lines of this repertoire to unlock Arena.</p>`;
+    ctx.status.innerHTML = `<div class="big">${icon("lock")} Locked</div><p>Learn at least 2 lines of this repertoire to unlock Arena.</p>`;
     return buttons(ctx, [{ label: "Learn lines", primary: true, onClick: () => go(`#/train/${ctx.rep.id}/learn`) }]);
   }
   ctx.rep.arenaRating ??= 950;
@@ -392,7 +393,7 @@ async function arena(ctx: Ctx) {
       save();
       if (score) sfx.win(); else sfx.wrong();
       say(ctx, { kind: score ? "good" : "bad", text: `${score ? "Win" : "Loss"} (${delta >= 0 ? "+" : ""}${Math.round(delta)}). ${why}` });
-      ctx.status.innerHTML = `<div class="row"><span>Rating <b>${Math.round(rep.arenaRating)}</b></span><span class="${delta >= 0 ? "up" : "down"}">${delta >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(delta))}</span></div>`;
+      ctx.status.innerHTML = `<div class="row"><span>Rating <b>${Math.round(rep.arenaRating)}</b></span><span class="${delta >= 0 ? "up" : "down"}">${icon(delta >= 0 ? "arrowUp" : "arrowDown")} ${Math.abs(Math.round(delta))}</span></div>`;
       buttons(ctx, [{ label: "Play again", primary: true, onClick: game }, { label: "Back", onClick: intro }]);
     };
 

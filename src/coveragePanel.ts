@@ -4,6 +4,7 @@ import { bucketFor, explorerMoves, hasExplorer, total, ExplorerAuthError } from 
 import { save } from "./store";
 import { esc } from "./ui";
 import type { Repertoire } from "./tree";
+import { icon } from "./icons";
 
 const RATINGS = [1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500];
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -38,7 +39,7 @@ export function coverageHtml(rep: Repertoire): string {
       ${c.gaps.length ? `<p class="small muted">Gaps you'll face most often. Click one to add your reply.</p>
       <div class="gaps">${c.gaps
         .map((g) => `<a class="gap-item" href="#/edit/${rep.id}/${encodeURIComponent([...g.path, g.san].join(" "))}"><code>${esc(gapPath(g.path, g.san))}</code><span class="muted small">${pct(g.reach)} of games</span></a>`)
-        .join("")}</div>` : `<p class="small">No gaps above the minimum game count. 🎯</p>`}`
+        .join("")}</div>` : `<p class="small">${icon("target")} No gaps above the minimum game count.</p>`}`
     : "";
   return `<div class="section-head"><h2>Coverage</h2></div>
   <div class="cov-box">${controls}${result}</div>`;

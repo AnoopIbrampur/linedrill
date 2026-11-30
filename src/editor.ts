@@ -4,6 +4,7 @@ import { save } from "./store";
 import { addMove, childrenAt, listLines, nodeAt, parsePgn, sideOfPly, type MoveNode } from "./tree";
 import { app, esc, go, repById, sideLabel, toast } from "./ui";
 import { Chess } from "chess.js";
+import { icon } from "./icons";
 
 let cleanup: (() => void) | null = null;
 export function stopEditor() {
@@ -34,14 +35,14 @@ export function renderEditor(repId: string, startPath?: string[]) {
     <div class="board-col">
       <div id="board" class="board"></div>
       <div class="board-nav">
-        <button class="btn" id="b-start" title="Start">⏮</button>
-        <button class="btn" id="b-back" title="Back (←)">◀</button>
-        <button class="btn" id="b-fwd" title="Forward (→)">▶</button>
-        <button class="btn" id="b-flip" title="Flip board">⇅</button>
+        <button class="btn icon-btn" id="b-start" title="Start" aria-label="Go to start">${icon("skipBack")}</button>
+        <button class="btn icon-btn" id="b-back" title="Back (←)" aria-label="Back one move">${icon("chevronLeft")}</button>
+        <button class="btn icon-btn" id="b-fwd" title="Forward (→)" aria-label="Forward one move">${icon("chevronRight")}</button>
+        <button class="btn icon-btn" id="b-flip" title="Flip board" aria-label="Flip board">${icon("flip")}</button>
       </div>
     </div>
     <aside class="panel">
-      <a class="back" href="#/rep/${rep.id}">← ${esc(rep.name)}</a>
+      <a class="back" href="#/rep/${rep.id}">${icon("chevronLeft")}${esc(rep.name)}</a>
       <h2>Edit repertoire <span class="pill ${rep.side}">${sideLabel(rep)}</span></h2>
       <p class="muted small">Play moves for both sides to add them. Your side should have one move per position; give the opponent as many replies as you want to prepare for.</p>
       <div class="pathbar" id="pathbar"></div>
@@ -106,7 +107,7 @@ export function renderEditor(repId: string, startPath?: string[]) {
     const whose = sideOfPly(path.length) === rep.side ? "Your move here" : "Opponent replies prepared";
     $("children").innerHTML = kids.length
       ? `<label class="lbl">${whose}</label><div class="kids">${kids
-          .map((k) => `<button class="chip kid" data-san="${esc(k.san)}">${esc(k.san)}${k.comment ? " ✎" : ""}</button>`)
+          .map((k) => `<button class="chip kid" data-san="${esc(k.san)}">${esc(k.san)}${k.comment ? icon("pencil", "has a note") : ""}</button>`)
           .join("")}</div>`
       : `<p class="muted small">${path.length ? "End of line. Play a move to extend it." : "Empty repertoire. Play the first move on the board."}</p>`;
     $("children").querySelectorAll<HTMLButtonElement>(".kid").forEach((b) => (b.onclick = () => { path = [...path, b.dataset.san!]; sync(); }));
