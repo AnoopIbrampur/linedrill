@@ -27,6 +27,8 @@ export interface RunOptions {
   onPly?: (ply: number) => void;
   onCorrect?: () => void;
   onMistake?: () => void;
+  fromPly?: number; // start mid-line from the position before this ply (Puzzles)
+  maxUserMoves?: number; // stop after this many correct user moves
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -39,6 +41,7 @@ export class LineRunner {
   private aborted = false;
   private resolveDone: ((r: RunResult) => void) | null = null;
   private started = 0;
+  private userDone = 0;
   readonly done: Promise<RunResult>;
 
   constructor(private o: RunOptions) {
@@ -47,7 +50,11 @@ export class LineRunner {
 
   async start() {
     const { board, rep } = this.o;
-    await board.reset();
+    const from = this.o.fromPly ?? 0;
+    const before = from > 0 ? this.o.line.nodes[from - 1] : null;
+    await board.reset(before?.fen);
+    if (before) board.lastMove(before.from, before.to);
+    this.ply = from;
     await board.setOrientation(rep.side);
     this.started = performance.now();
     this.step();
@@ -118,6 +125,8 @@ export class LineRunner {
         this.o.onFeedback(node.comment ? { kind: "good", text: `${san}. ${node.comment}` } : { kind: "good", text: `${san} ✓` });
       }
       this.ply++;
+      this.userDone++;
+      if (this.o.maxUserMoves && this.userDone >= this.o.maxUserMoves) return this.finish();
       return this.step();
     }
     // Wrong move
@@ -151,7 +160,7 @@ export class LineRunner {
       mistakes: this.mistakes,
       hints: this.hints,
       seconds: (performance.now() - this.started) / 1000,
-      userMoves: this.o.line.userMoves,
+      userMoves: this.o.maxUserMoves ?? this.o.line.userMoves,
       aborted: this.aborted,
     });
     this.resolveDone = null;
