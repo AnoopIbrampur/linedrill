@@ -129,7 +129,7 @@ export function renderPlay() {
     const pawns = Math.abs(a.cp) / 100;
     num.textContent = a.mate !== undefined ? (a.mate === 0 ? (a.cp > 0 ? "1-0" : "0-1") : `M${Math.abs(a.mate)}`) : pawns >= 10 ? pawns.toFixed(0) : pawns.toFixed(1);
     num.className = `eb-num ${whiteBetter ? "w" : "b"}`;
-    const label = a.mate !== undefined ? (a.mate === 0 ? "Checkmate" : `${a.cp > 0 ? "White" : "Black"} mates in ${Math.abs(a.mate)}`) : `${a.cp >= 0 ? "+" : "−"}${pawns.toFixed(1)} for ${a.cp >= 0 ? "White" : "Black"}`;
+    const label = a.mate !== undefined ? (a.mate === 0 ? "Checkmate" : `${a.cp > 0 ? "White" : "Black"} mates in ${Math.abs(a.mate)}`) : `+${pawns.toFixed(1)} for ${a.cp >= 0 ? "White" : "Black"}`;
     evalBar.setAttribute("aria-label", `Evaluation: ${label}`);
     evalBar.title = label;
     evalBar.classList.remove("pending");
