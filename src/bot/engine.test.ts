@@ -72,13 +72,12 @@ describe("chooseMove", () => {
     expect(chooseMove(fen, "beginner", { rng: seeded(2), book })!.reason).not.toBe("book");
   });
 
-  it("advanced stays within its time budget", () => {
+  it("always completes the minimum depth, even with no time", () => {
+    // Machine-independent: a 1 ms budget must still finish depth 3.
     const fen = "r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P4/2PBPN2/PP1N1PPP/R1BQ1RK1 w - - 0 8";
-    const t = Date.now();
-    const r = scoreMoves(fen, { maxDepth: 6, timeMs: 1500, quiescence: true });
-    expect(Date.now() - t).toBeLessThan(3000);
-    expect(r.depth).toBeGreaterThanOrEqual(3);
-  }, 10000);
+    const r = scoreMoves(fen, { maxDepth: 6, minDepth: 3, timeMs: 1, quiescence: true });
+    expect(r.depth).toBe(3);
+  }, 20000);
 });
 
 describe("bookMoves", () => {

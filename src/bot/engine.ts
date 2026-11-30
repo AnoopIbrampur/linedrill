@@ -196,7 +196,7 @@ export interface Scored {
 }
 
 /** Score every root move with iterative deepening. Returns the deepest completed iteration. */
-export function scoreMoves(fen: string, opts: { maxDepth: number; timeMs: number; quiescence: boolean; qDepth?: number; margin?: number }): { moves: Scored[]; depth: number; nodes: number } {
+export function scoreMoves(fen: string, opts: { maxDepth: number; timeMs: number; quiescence: boolean; qDepth?: number; margin?: number; minDepth?: number }): { moves: Scored[]; depth: number; nodes: number } {
   // Moves more than `margin` below the best so far only need an upper bound, not an exact score:
   // no amount of noise will pick them. This cuts the search a lot.
   const margin = opts.margin ?? 400;
@@ -206,7 +206,11 @@ export function scoreMoves(fen: string, opts: { maxDepth: number; timeMs: number
   let root = ordered(legal).map((m) => ({ m, san: I(chess)._moveToSan(m, legal) as string }));
   let best: Scored[] = root.map((r) => ({ san: r.san, score: 0 }));
   let done = 0;
+  const deadline = s.deadline;
   for (let d = 1; d <= opts.maxDepth; d++) {
+    // Always finish `minDepth` so strength doesn't drop on slow devices; the clock only limits extra depth.
+    s.deadline = d <= (opts.minDepth ?? 1) ? Infinity : deadline;
+    if (d > (opts.minDepth ?? 1) && Date.now() > deadline) break;
     const out: Scored[] = [];
     let bestV = -MATE - 1;
     for (const r of root) {
@@ -240,6 +244,8 @@ export interface LevelInfo {
   elo: number;
   blurb: string;
   maxDepth: number;
+  /** Depth always completed, however slow the device. */
+  minDepth: number;
   timeMs: number;
   quiescence: boolean;
   /** Std-dev of random noise added to each move's score, in centipawns. */
@@ -251,9 +257,9 @@ export interface LevelInfo {
 }
 
 export const LEVELS: LevelInfo[] = [
-  { id: "beginner", name: "Beginner", elo: 600, blurb: "Hangs pieces and misses threats. Good for practising your openings with no pressure.", maxDepth: 1, timeMs: 400, quiescence: false, noise: 120, randomMove: 0.25, book: false },
-  { id: "intermediate", name: "Intermediate", elo: 1050, blurb: "Sees simple tactics a move or two deep, but still slips up.", maxDepth: 2, timeMs: 800, quiescence: true, noise: 40, randomMove: 0.06, book: true },
-  { id: "advanced", name: "Advanced", elo: 1600, blurb: "Calculates several moves ahead and punishes loose pieces.", maxDepth: 6, timeMs: 1500, quiescence: true, noise: 8, randomMove: 0, book: true },
+  { id: "beginner", name: "Beginner", elo: 600, blurb: "Hangs pieces and misses threats. Good for practising your openings with no pressure.", maxDepth: 1, minDepth: 1, timeMs: 400, quiescence: false, noise: 120, randomMove: 0.25, book: false },
+  { id: "intermediate", name: "Intermediate", elo: 1050, blurb: "Sees simple tactics a move or two deep, but still slips up.", maxDepth: 2, minDepth: 2, timeMs: 800, quiescence: true, noise: 40, randomMove: 0.06, book: true },
+  { id: "advanced", name: "Advanced", elo: 1600, blurb: "Calculates several moves ahead and punishes loose pieces.", maxDepth: 6, minDepth: 3, timeMs: 1500, quiescence: true, noise: 8, randomMove: 0, book: true },
 ];
 
 export const levelInfo = (id: Level) => LEVELS.find((l) => l.id === id)!;
@@ -285,7 +291,7 @@ export function chooseMove(fen: string, level: Level, opts: { rng?: () => number
     if (cands.length) return { san: cands[Math.floor(rng() * cands.length)], depth: 0, reason: "book" };
   }
   if (rng() < L.randomMove) return { san: legal[Math.floor(rng() * legal.length)], depth: 0, reason: "random" };
-  const { moves, depth } = scoreMoves(fen, { maxDepth: L.maxDepth, timeMs: L.timeMs, quiescence: L.quiescence });
+  const { moves, depth } = scoreMoves(fen, { maxDepth: L.maxDepth, minDepth: L.minDepth, timeMs: L.timeMs, quiescence: L.quiescence });
   // Never "randomly" miss a mate it has found; otherwise add noise so it doesn't play one fixed game.
   const noisy = moves.map((m) => ({ ...m, n: m.score > MATE - 100 ? m.score : m.score + gauss(rng) * L.noise }));
   noisy.sort((a, b) => b.n - a.n);
@@ -311,7 +317,7 @@ export function analyze(fen: string, timeMs = 900): Analysis {
   const white = chess.turn() === "w" ? 1 : -1;
   if (chess.isCheckmate()) return { san: null, cp: -white * MATE, mate: 0, depth: 0 };
   if (chess.isGameOver()) return { san: null, cp: 0, depth: 0 };
-  const { moves, depth } = scoreMoves(fen, { maxDepth: 8, timeMs, quiescence: true, margin: 1 });
+  const { moves, depth } = scoreMoves(fen, { maxDepth: 8, minDepth: 3, timeMs, quiescence: true, margin: 1 });
   const best = moves[0];
   const out: Analysis = { san: best.san, cp: white * best.score, depth };
   if (Math.abs(best.score) > MATE - 100) {
