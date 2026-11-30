@@ -356,13 +356,13 @@ input[type="file"] { min-height: 0; padding: 8px; font-size: 0.875rem; }
 .toast.bad::before { background: var(--bad); }
 
 /* ---------- Board theme (sizing and input untouched) ---------- */
-.cm-chessboard.linedrill .board .square.white { fill: #ece6d6; }
-.cm-chessboard.linedrill .board .square.black { fill: #7f9e8f; }
-.cm-chessboard.linedrill.border-type-none .board .border { stroke-width: 0; fill: #7f9e8f; }
+.cm-chessboard.linedrill .board .square.white { fill: var(--sq-light, #ece6d6); }
+.cm-chessboard.linedrill .board .square.black { fill: var(--sq-dark, #7f9e8f); }
+.cm-chessboard.linedrill.border-type-none .board .border { stroke-width: 0; fill: var(--sq-dark, #7f9e8f); }
 .cm-chessboard.linedrill .coordinates { pointer-events: none; user-select: none; }
 .cm-chessboard.linedrill .coordinates .coordinate { font-size: 7px; font-weight: 600; }
-.cm-chessboard.linedrill .coordinates .coordinate.black { fill: #ece6d6; }
-.cm-chessboard.linedrill .coordinates .coordinate.white { fill: #6b8a7b; }
+.cm-chessboard.linedrill .coordinates .coordinate.black { fill: var(--sq-light, #ece6d6); }
+.cm-chessboard.linedrill .coordinates .coordinate.white { fill: var(--sq-dark, #7f9e8f); }
 .cm-chessboard .markers .marker.marker-square { fill: #f2b84b; opacity: .45; }
 .cm-chessboard .markers .marker.marker-frame { stroke: #f2b84b; stroke-width: 3px; opacity: .95; }
 

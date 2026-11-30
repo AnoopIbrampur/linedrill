@@ -8,6 +8,7 @@ import { Arrows, ARROW_TYPE } from "cm-chessboard/src/extensions/arrows/Arrows.j
 import { Chess, type Move } from "chess.js";
 import type { Side } from "./tree";
 import { sfx } from "./sfx";
+import { currentPieceSet } from "./themes";
 import { data } from "./store";
 
 const PREMOVE = { class: "marker-premove", slice: "markerSquare" };
@@ -54,7 +55,7 @@ export class Board {
       style: {
         cssClass: "linedrill",
         borderType: BORDER_TYPE.none,
-        pieces: { file: `pieces/${data.settings.pieceSet === "standard" ? "standard" : "staunty"}.svg` },
+        pieces: { file: `pieces/${currentPieceSet()}.svg` },
         animationDuration: 220,
       },
       extensions: [{ class: Markers, props: { autoMarkers: MARKER_TYPE.square } }, { class: Arrows }],

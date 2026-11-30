@@ -5,9 +5,11 @@ import type { Side } from "./tree";
 import { esc } from "./ui";
 import { icon } from "./icons";
 
-const SPRITE = import.meta.env.BASE_URL + "cm/pieces/staunty.svg";
+import { currentPieceSet } from "./themes";
+
+const sprite = () => `${import.meta.env.BASE_URL}cm/pieces/${currentPieceSet()}.svg`;
 const piece = (color: Side, type: string, cls = "cap") =>
-  `<svg class="${cls}" viewBox="0 0 40 40" aria-hidden="true"><use href="${SPRITE}#${color}${type}"/></svg>`;
+  `<svg class="${cls}" viewBox="0 0 40 40" aria-hidden="true"><use href="${sprite()}#${color}${type}"/></svg>`;
 
 // ---------- Material ----------
 const START: Record<string, number> = { p: 8, n: 2, b: 2, r: 2, q: 1 };

@@ -9,6 +9,9 @@ import { bindCoverage, coverageHtml } from "./coveragePanel";
 import { listLines, toPgn, countNodes } from "./tree";
 import { fetchStudyPgn, setToken } from "./lichess";
 import { icon, type IconName } from "./icons";
+import { applyBoardTheme } from "./themes";
+
+applyBoardTheme();
 
 // Seed the starter repertoires on first run.
 if (!localStorage.getItem("linedrill:seeded")) {
