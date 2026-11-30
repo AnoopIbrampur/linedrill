@@ -1,19 +1,20 @@
 // Training modes: learn, practice (FSRS), drill, time trial, arena.
 import { Board } from "./board";
 import { LineRunner, type Feedback } from "./trainer";
-import { data, grade, markLearned, nextIntervalText, ratingFor, relTime, save, Rating } from "./store";
+import { data, flagDue, grade, markLearned, nextIntervalText, ratingFor, relTime, save, Rating } from "./store";
 import { app, esc, repById, repStats, go, sideLabel } from "./ui";
-import { childrenAt, sideOfPly, type Line, type Repertoire, type MoveNode } from "./tree";
+import { childrenAt, pickPuzzle, sideOfPly, type Line, type Repertoire, type MoveNode } from "./tree";
 import { explorerMoves, hasExplorer, total, ExplorerAuthError } from "./lichess";
 import { sfx } from "./sfx";
 
-export type Mode = "learn" | "practice" | "drill" | "trial" | "arena";
+export type Mode = "learn" | "practice" | "drill" | "trial" | "puzzles" | "arena";
 
 const MODE_INFO: Record<Mode, { title: string; sub: string }> = {
   learn: { title: "Learn", sub: "See each new line with notes, then play it from memory." },
   practice: { title: "Practice", sub: "Spaced repetition: lines come back right before you'd forget them." },
   drill: { title: "Drill", sub: "Random lines, no scheduling. Just reps." },
   trial: { title: "Time Trial", sub: "Two minutes. Every correct move scores. Mistakes cost 5 seconds." },
+  puzzles: { title: "Puzzles", sub: "Dropped into a position from your repertoire with no move history. Find your moves." },
   arena: { title: "Arena", sub: "Rated games against the moves real players make at your level." },
 };
 
@@ -108,7 +109,11 @@ function lineLabel(line: Line) {
   return parts.join(" ");
 }
 
-function runLine(ctx: Ctx, line: Line, opts: { guided?: boolean; onCorrect?: () => void; onMistake?: () => void } = {}) {
+function runLine(
+  ctx: Ctx,
+  line: Line,
+  opts: { guided?: boolean; onCorrect?: () => void; onMistake?: () => void; fromPly?: number; maxUserMoves?: number } = {},
+) {
   ctx.runner?.abort();
   const r = new LineRunner({
     board: ctx.board,
@@ -119,6 +124,8 @@ function runLine(ctx: Ctx, line: Line, opts: { guided?: boolean; onCorrect?: () 
     onFeedback: (f) => say(ctx, f),
     onCorrect: opts.onCorrect,
     onMistake: opts.onMistake,
+    fromPly: opts.fromPly,
+    maxUserMoves: opts.maxUserMoves,
   });
   ctx.runner = r;
   r.start();
@@ -293,6 +300,52 @@ async function trial(ctx: Ctx) {
   };
 }
 
+// ---------------- Puzzles ----------------
+async function puzzles(ctx: Ctx) {
+  const st = repStats(ctx.rep);
+  const pool = st.learned.length ? st.learned : st.lines;
+  if (!pool.length) {
+    ctx.status.innerHTML = `<div class="big">No lines yet</div>`;
+    return buttons(ctx, [{ label: "Add moves", primary: true, onClick: () => go(`#/edit/${ctx.rep.id}`) }]);
+  }
+  let streak = 0, solved = 0, tried = 0, last: string | undefined;
+  const best = () => data.stats.puzzleBest[ctx.rep.id] ?? 0;
+  const next = async () => {
+    if (!ctx.alive) return;
+    const line = pickRandom(pool, last);
+    last = line.id;
+    const p = pickPuzzle(line, ctx.rep.side);
+    let gaveUp = false;
+    clearFeed(ctx);
+    ctx.status.innerHTML = `<div class="row"><span>Streak <b>${streak}</b></span><span class="muted">best ${best()} · ${solved}/${tried} solved</span></div>
+      <p class="small">${sideLabel(ctx.rep)} to move. Find ${p.userMoves > 1 ? `your next ${p.userMoves} moves` : "your move"}.</p>
+      <p class="muted tiny">${pool === st.learned ? "From your learned lines." : "From all lines (learn some to focus here)."}</p>`;
+    buttons(ctx, [
+      hintBtn(ctx),
+      { label: "Show answer", onClick: () => { gaveUp = true; ctx.runner?.hint(); ctx.runner?.hint(); } },
+    ]);
+    const r = await runLine(ctx, line, { fromPly: p.fromPly, maxUserMoves: p.userMoves });
+    if (r.aborted || !ctx.alive) return;
+    tried++;
+    const whole = line.nodes.map((n, i) => (i % 2 === 0 ? `${i / 2 + 1}.${n.san}` : n.san)).join(" ");
+    say(ctx, { kind: "info", text: `From: ${whole}` });
+    const clean = !r.mistakes && !r.hints && !gaveUp;
+    if (clean) {
+      solved++;
+      streak++;
+      if (streak > best()) { data.stats.puzzleBest[ctx.rep.id] = streak; save(); }
+      sfx.win();
+      say(ctx, { kind: "good", text: `Solved! Streak ${streak}.` });
+    } else {
+      streak = 0;
+      const flagged = flagDue(ctx.rep.id, line.id);
+      say(ctx, { kind: "bad", text: `Not clean, so the streak resets.${flagged ? " This line is now due in Practice." : ""}` });
+    }
+    buttons(ctx, [{ label: "Next puzzle", primary: true, onClick: next }]);
+  };
+  next();
+}
+
 // ---------------- Arena ----------------
 function expected(rating: number, opp: number) {
   return 1 / (1 + Math.pow(10, (opp - rating) / 400));
@@ -423,5 +476,5 @@ export function renderTrain(repId: string, mode: Mode) {
   const rep = repById(repId);
   if (!rep) return go("#/");
   const ctx = shell(rep, mode);
-  ({ learn, practice, drill, trial, arena })[mode](ctx);
+  ({ learn, practice, drill, trial, puzzles, arena })[mode](ctx);
 }
