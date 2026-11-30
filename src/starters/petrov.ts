@@ -11,7 +11,7 @@ export const petrov: Starter = {
 3. Nxe5
 ( 3. d4 Nxe4 4. Bd3 d5 5. Nxe5 Nd7 6. Nxd7 Bxd7 7. O-O Bd6 {Mirror development; the e4 knight is well placed.} )
 ( 3. Nc3 Nc6 {Transpose to the Four Knights.} 4. Bb5 Nd4 {Rubinstein: active and well tested.} 5. Ba4 Bc5 6. Nxe5 O-O 7. Nd3 Bb6 )
-( 3. Bc4 Nxe4 4. Nc3 Nxc3 5. dxc3 f6 {Shut the c4 bishop's target on f7 and keep the pawn.} )
+( 3. Bc4 Nxe4 4. Nc3 Nxc3 5. dxc3 f6 {Defend e5 and keep the extra pawn; castle by hand later.} )
 3... d6 {Never 3...Nxe4? 4.Qe2 and Black is in trouble.}
 4. Nf3
 ( 4. Nxf7 {The Cochrane Gambit.} 4... Kxf7 5. Nc3 c5 {Stop d4 and keep the extra piece.} )
