@@ -80,3 +80,17 @@ describe("chooseMove", () => {
     expect(r.depth).toBeGreaterThanOrEqual(3);
   }, 10000);
 });
+
+describe("bookMoves", () => {
+  it("knows main-line replies from the library and nothing for odd positions", async () => {
+    const { bookMoves } = await import("./book");
+    const start = bookMoves(new Chess().fen());
+    expect(start).toEqual(expect.arrayContaining(["e4", "d4", "c4", "Nf3"]));
+    const afterE4 = new Chess();
+    afterE4.move("e4");
+    expect(bookMoves(afterE4.fen())).toEqual(expect.arrayContaining(["c5", "e5", "c6", "e6"]));
+    const odd = new Chess();
+    for (const m of ["a4", "h5", "Ra3", "Rh6"]) odd.move(m);
+    expect(bookMoves(odd.fen())).toEqual([]);
+  });
+});
