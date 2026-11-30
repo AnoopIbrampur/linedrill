@@ -7,6 +7,7 @@ import { Markers, MARKER_TYPE } from "cm-chessboard/src/extensions/markers/Marke
 import { Arrows, ARROW_TYPE } from "cm-chessboard/src/extensions/arrows/Arrows.js";
 import { Chess, type Move } from "chess.js";
 import type { Side } from "./tree";
+import { sfx } from "./sfx";
 
 export type MoveHandler = (move: Move) => void;
 
@@ -111,6 +112,9 @@ export class Board {
   async goto(i: number) {
     i = Math.max(0, Math.min(this.history.length, i));
     if (i === this.view) return;
+    // Stepping through the game makes the move's sound, like on chess.com.
+    if (i === this.view + 1) sfx.forMove(this.history[i - 1].san);
+    else sfx.move();
     if (this.live) {
       // leaving the live position: stash hints/arrows so they come back on return
       this.saved = {
@@ -149,6 +153,7 @@ export class Board {
   private record(mv: Move) {
     this.history.push({ san: mv.san, from: mv.from, to: mv.to, fen: this.chess.fen(), color: mv.color as Side });
     this.view = this.history.length;
+    sfx.forMove(mv.san);
     this.emit();
   }
 

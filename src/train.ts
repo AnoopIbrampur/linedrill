@@ -436,7 +436,6 @@ async function arena(ctx: Ctx) {
       await new Promise((r) => setTimeout(r, data.settings.autoplayDelay ?? 450));
       if (over || !ctx.alive) return;
       const mv = await board.play(choice.san);
-      sfx.move();
       if (!mv) return finish(1, "Opponent got lost.");
       if (!choice.inBook) {
         // real players left the repertoire: log the gap
@@ -468,7 +467,6 @@ async function arena(ctx: Ctx) {
           board.arrow(correct.from, correct.to, "bad");
           return finish(0, `${mv.san} isn't your repertoire move. You prepared ${options.map((o) => o.san).join(" / ")}.`);
         }
-        sfx.move();
         board.lastMove(hit.from, hit.to);
         if (hit.comment) say(ctx, { kind: "good", text: `${hit.san}. ${hit.comment}` });
         path.push(mv.san);

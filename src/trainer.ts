@@ -109,7 +109,6 @@ export class LineRunner {
       await wait(this.ply === 0 ? 350 : this.o.delay ?? 450);
       if (this.aborted) return;
       await board.play(node.san);
-      sfx.move();
       if (node.comment) this.o.onFeedback({ kind: "note", text: node.comment });
       this.ply++;
       return this.step();
@@ -129,7 +128,6 @@ export class LineRunner {
     if (san === node.san) {
       board.clearAnnotations();
       board.lastMove(node.from, node.to);
-      sfx.move();
       this.o.onCorrect?.();
       if (!this.o.guided) {
         this.o.onFeedback(node.comment ? { kind: "good", text: `${san}. ${node.comment}` } : { kind: "good", text: `${san} ✓` });
