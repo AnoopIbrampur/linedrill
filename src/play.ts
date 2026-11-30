@@ -6,7 +6,8 @@ import { app, esc } from "./ui";
 import { icon } from "./icons";
 import { sfx } from "./sfx";
 import { mountGameUI, navHtml, navKey } from "./gameui";
-import { LEVELS, levelInfo, type Level } from "./bot/engine";
+import { Chess } from "chess.js";
+import { LEVELS, levelInfo, type Analysis, type Level } from "./bot/engine";
 import type { BotReply, BotRequest } from "./bot/worker";
 import type { Side } from "./tree";
 
@@ -33,7 +34,10 @@ export function renderPlay() {
   <div class="train play">
     <div class="board-col">
       <div class="player" id="pl-top"></div>
-      <div id="board" class="board"></div>
+      <div class="board-wrap">
+        <div class="evalbar" id="evalbar" role="img" aria-label="Evaluation"><div class="eb-fill"></div><span class="eb-num"></span></div>
+        <div id="board" class="board"></div>
+      </div>
       <div class="player" id="pl-bot"></div>
       ${navHtml()}
     </div>
@@ -42,9 +46,11 @@ export function renderPlay() {
       <p class="muted small">A full game against the computer. It opens with lines from the library, so you can try your repertoire out.</p>
       <div id="status" class="status" aria-live="polite"></div>
       <div class="actions" id="actions">
+        <button class="btn" id="b-hint">${icon("puzzles")}Hint</button>
         <button class="btn" id="b-undo">${icon("undo")}Takeback</button>
         <button class="btn" id="b-resign">${icon("flag")}Resign</button>
       </div>
+      <label class="check eval-toggle"><input id="evaltoggle" type="checkbox" ${data.settings.evalBar !== false ? "checked" : ""}/> Evaluation bar</label>
       <div class="moves" id="moves" aria-label="Moves played"></div>
       <div class="bot-setup">
         <span class="lbl" id="lvl-lbl">Level</span>
@@ -61,7 +67,7 @@ export function renderPlay() {
         </div>
         <button class="btn primary" id="b-new">${icon("rotate")}New game</button>
       </div>
-      <p class="muted tiny keys"><kbd>←</kbd><kbd>→</kbd> step through moves · <kbd>F</kbd> flip · <kbd>Esc</kbd> cancel premove</p>
+      <p class="muted tiny keys"><kbd>←</kbd><kbd>→</kbd> step through moves · <kbd>H</kbd> hint · <kbd>F</kbd> flip · <kbd>Esc</kbd> cancel premove</p>
     </aside>
   </div>`;
 
@@ -78,6 +84,83 @@ export function renderPlay() {
   let reqId = 0;
   let over: Result | null = null;
   let alive = true;
+  let hints = 0;
+
+  // ---- Analysis (eval bar + hints) on its own worker, so it never delays the bot's moves ----
+  const aworker = new Worker(new URL("./bot/worker.ts", import.meta.url), { type: "module" });
+  const cache = new Map<string, Analysis>();
+  const waiters = new Map<string, ((a: Analysis) => void)[]>();
+  let inflight: string | null = null;
+  let wanted: string | null = null;
+  const pump = () => {
+    if (inflight) return;
+    const next = wanted && !cache.has(wanted) ? wanted : [...waiters.keys()].find((f) => !cache.has(f));
+    if (!next) return;
+    inflight = next;
+    aworker.postMessage({ kind: "analyze", id: 0, fen: next } satisfies BotRequest);
+  };
+  aworker.onmessage = (e: MessageEvent<BotReply>) => {
+    if (e.data.kind !== "analyze" || !alive) return;
+    const { fen, analysis } = e.data;
+    cache.set(fen, analysis);
+    inflight = null;
+    for (const f of waiters.get(fen) ?? []) f(analysis);
+    waiters.delete(fen);
+    if (fen === board.fenAt(board.view)) drawEval(analysis);
+    pump();
+  };
+  const getAnalysis = (fen: string) =>
+    new Promise<Analysis>((res) => {
+      const hit = cache.get(fen);
+      if (hit) return res(hit);
+      waiters.set(fen, [...(waiters.get(fen) ?? []), res]);
+      pump();
+    });
+
+  const evalBar = $("evalbar");
+  const evalOn = () => data.settings.evalBar !== false;
+  function drawEval(a: Analysis) {
+    // White's share of the bar: a soft curve so +1 is clearly visible but +10 doesn't overflow.
+    const pct = a.mate !== undefined ? (a.cp > 0 ? 100 : 0) : 50 + 50 * Math.tanh(a.cp / 700);
+    const shown = Math.max(a.mate !== undefined ? 0 : 4, Math.min(a.mate !== undefined ? 100 : 96, pct));
+    (evalBar.querySelector(".eb-fill") as HTMLElement).style.height = `${shown}%`;
+    const num = evalBar.querySelector(".eb-num") as HTMLElement;
+    const whiteBetter = a.mate !== undefined ? a.cp > 0 : a.cp >= 0;
+    const pawns = Math.abs(a.cp) / 100;
+    num.textContent = a.mate !== undefined ? (a.mate === 0 ? (a.cp > 0 ? "1-0" : "0-1") : `M${Math.abs(a.mate)}`) : pawns >= 10 ? pawns.toFixed(0) : pawns.toFixed(1);
+    num.className = `eb-num ${whiteBetter ? "w" : "b"}`;
+    const label = a.mate !== undefined ? (a.mate === 0 ? "Checkmate" : `${a.cp > 0 ? "White" : "Black"} mates in ${Math.abs(a.mate)}`) : `${a.cp >= 0 ? "+" : "−"}${pawns.toFixed(1)} for ${a.cp >= 0 ? "White" : "Black"}`;
+    evalBar.setAttribute("aria-label", `Evaluation: ${label}`);
+    evalBar.title = label;
+    evalBar.classList.remove("pending");
+  }
+  function updateEval() {
+    evalBar.hidden = !evalOn();
+    app().querySelector(".play")!.classList.toggle("has-eval", evalOn());
+    evalBar.classList.toggle("flipped", board.bottom === "b");
+    if (!evalOn()) return;
+    const fen = board.fenAt(board.view);
+    const hit = cache.get(fen);
+    if (hit) return drawEval(hit);
+    evalBar.classList.add("pending");
+    wanted = fen;
+    pump();
+  }
+  board.onChange(updateEval);
+
+  async function hint() {
+    if (over || board.turn() !== me || !board.live) return;
+    const fen = board.fen;
+    const btn = $("b-hint") as HTMLButtonElement;
+    btn.classList.add("busy");
+    const a = await getAnalysis(fen);
+    btn.classList.remove("busy");
+    if (!alive || board.fen !== fen || !a.san) return;
+    const m = new Chess(fen).move(a.san);
+    hints++;
+    board.cb.removeArrows();
+    board.arrow(m.from, m.to, "good");
+  }
 
   const botName = () => `Bot · ${levelInfo(gameLevel).name} (~${levelInfo(gameLevel).elo})`;
   const redraw = mountGameUI(app(), board, (side) => (side === me ? "You" : botName()));
@@ -87,6 +170,7 @@ export function renderPlay() {
     const userMoves = board.history.filter((h) => h.color === me).length;
     ($("b-undo") as HTMLButtonElement).disabled = userMoves === 0;
     ($("b-resign") as HTMLButtonElement).disabled = !!over || board.history.length === 0;
+    ($("b-hint") as HTMLButtonElement).disabled = !!over || board.turn() !== me;
   };
   board.onChange(updateButtons);
 
@@ -112,13 +196,14 @@ export function renderPlay() {
     document.querySelector(`[data-rec="${gameLevel}"]`)!.textContent = recordText(gameLevel);
     if (r.score === 1) sfx.win();
     const cls = r.score === 1 ? "good" : r.score === 0 ? "bad" : "";
-    setStatus(`<div class="big ${cls}">${r.score === 1 ? "You won" : r.score === 0 ? "You lost" : "Draw"}</div><p class="muted small">${esc(r.text)}</p>`);
+    setStatus(`<div class="big ${cls}">${r.score === 1 ? "You won" : r.score === 0 ? "You lost" : "Draw"}</div><p class="muted small">${esc(r.text)}${hints ? ` ${hints} hint${hints > 1 ? "s" : ""} used.` : ""}</p>`);
     updateButtons();
   }
 
   const yourTurn = () => setStatus(`<div class="big">Your move</div><p class="muted small">You're ${me === "w" ? "White" : "Black"} against the ${levelInfo(gameLevel).name.toLowerCase()} bot.</p>`);
 
   function onUserMove(_mv: Move) {
+    board.cb.removeArrows(); // the hint arrow is done once you've moved
     const r = gameOver();
     if (r) return finish(r);
     botTurn();
@@ -154,6 +239,7 @@ export function renderPlay() {
     gameId++;
     reqId++; // drop any pending reply
     over = null;
+    hints = 0;
     gameLevel = level;
     me = colorPick === "random" ? (Math.random() < 0.5 ? "w" : "b") : colorPick;
     board.disableInput();
@@ -193,6 +279,12 @@ export function renderPlay() {
     newGame();
   };
   $("b-undo").onclick = takeback;
+  $("b-hint").onclick = hint;
+  ($("evaltoggle") as HTMLInputElement).onchange = (e) => {
+    data.settings.evalBar = (e.target as HTMLInputElement).checked;
+    save();
+    updateEval();
+  };
   $("b-resign").onclick = () => {
     if (over || !board.history.length) return;
     if (!confirm("Resign this game?")) return;
@@ -220,12 +312,14 @@ export function renderPlay() {
     if ((e.target as HTMLElement).tagName === "INPUT") return;
     if (navKey(e, board)) return;
     if (e.key === "Escape") board.cancelPremove();
+    if (e.key === "h" || e.key === "H") hint();
   };
   window.addEventListener("keydown", onKey);
   cleanup = () => {
     alive = false;
     window.removeEventListener("keydown", onKey);
     worker.terminate();
+    aworker.terminate();
     board.destroy();
   };
   newGame();
