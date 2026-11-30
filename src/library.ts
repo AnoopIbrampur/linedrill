@@ -53,7 +53,7 @@ export function renderLibrary() {
               <h3>${esc(s.name)}</h3>
               <p class="muted small">${esc(s.blurb)}</p>
               <div class="tag-row small-tags">${s.tags.map((t) => `<span class="mini-tag">${esc(t)}</span>`).join("")}</div>
-              ${added ? `<a class="btn" href="#/rep/${s.id}">${icon("check")}Added · Open</a>` : `<button class="btn primary" data-add="${s.id}">${icon("plus")}Add to my repertoires</button>`}
+              ${added ? `<a class="btn" href="#/rep/${s.id}">${icon("check")}Added · Open</a>` : `<button class="btn" data-add="${s.id}">${icon("plus")}Add to my repertoires</button>`}
             </div>`;
           })
           .join("")
