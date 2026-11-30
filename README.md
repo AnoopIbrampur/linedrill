@@ -20,10 +20,11 @@ Everything runs in the browser. There's no account and no server, and your data 
 - **Wrong moves explained.** You see the repertoire move with its note, and you're told when a move is another line of your own repertoire.
 - **Import**: paste or upload PGN (nested variations become separate lines, `{comments}` become notes), or import a public/unlisted Lichess study.
 - **Editor**: play moves on the board to add them, write notes, prune branches, merge more PGN, export the whole repertoire as PGN.
-- **Opening library: 21 ready-made repertoires** with original notes, filterable by side, tag and search.
-  - White: Italian, Ruy Lopez, Scotch, Vienna, Evans Gambit, King's Gambit, Queen's Gambit, London, English, Smith-Morra (vs the Sicilian).
-  - Black: Sicilian Najdorf, French, Caro-Kann, Scandinavian, Pirc, 1...e5 Open Games, Queen's Gambit Declined, Slav, King's Indian, Nimzo/Queen's Indian, Dutch Leningrad.
-- Day streak, due counts, keyboard shortcuts (`H` hint, `Enter` next, `Esc` back), and it works on mobile.
+- **Opening library: 30 ready-made repertoires (15 per side)** with original notes, filterable by side, tag and accent-insensitive search.
+  - White: Italian, Ruy Lopez, Scotch, Vienna, Evans Gambit, King's Gambit, Queen's Gambit, Catalan, London, Trompowsky, English, Réti, King's Indian Attack, Alapin (2.c3) and Smith-Morra (vs the Sicilian).
+  - Black: Sicilian Najdorf, Sicilian Dragon, French, Caro-Kann, Scandinavian, Pirc, Petrov, 1...e5 Open Games, Queen's Gambit Declined, Slav, King's Indian, Grünfeld, Nimzo/Queen's Indian, Benko Gambit, Dutch Leningrad.
+- Day streak, due counts, keyboard shortcuts (`H` hint, `Enter` next, `Esc` back).
+- **Design**: Apple-style interface that follows your system light/dark setting, with translucent bars, a bottom tab bar on phones, visible keyboard focus, and support for reduced motion, reduced transparency and increased contrast.
 
 ## Lichess explorer token
 
@@ -45,6 +46,7 @@ npm run build    # static site in dist/
 ## Credits
 
 - Board: [cm-chessboard](https://github.com/shaack/cm-chessboard) (MIT). Pieces: "staunty" set from Lichess (CC BY-NC-SA 4.0).
+- Icons: paths adapted from [Lucide](https://lucide.dev) (ISC).
 - Rules: [chess.js](https://github.com/jhlywa/chess.js) (BSD-2). PGN: [@mliebelt/pgn-parser](https://github.com/mliebelt/pgn-parser) (Apache-2.0). Scheduling: [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) (MIT).
 
 Code: MIT.
