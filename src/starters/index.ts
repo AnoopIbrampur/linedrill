@@ -29,6 +29,7 @@ import { trompowsky } from "./trompowsky";
 import { kia } from "./kia";
 import { alapin } from "./alapin";
 import { dragon } from "./dragon";
+import { benko } from "./benko";
 
 export const STARTERS: Starter[] = [
   italian,
@@ -59,6 +60,7 @@ export const STARTERS: Starter[] = [
   kia,
   alapin,
   dragon,
+  benko,
 ];
 
 /** Seeded into a brand-new user's list; the rest live in the library. */
