@@ -7,6 +7,7 @@ import { caroKann } from "./caroKann";
 import { qgd } from "./qgd";
 import { ruyLopez } from "./ruyLopez";
 import { queensGambit } from "./queensGambit";
+import { vienna } from "./vienna";
 
 export const STARTERS: Starter[] = [
   italian,
@@ -15,6 +16,7 @@ export const STARTERS: Starter[] = [
   qgd,
   ruyLopez,
   queensGambit,
+  vienna,
 ];
 
 /** Seeded into a brand-new user's list; the rest live in the library. */
