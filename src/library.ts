@@ -14,6 +14,9 @@ function linesIn(s: Starter): number {
   return lineCounts.get(s.id)!;
 }
 
+/** Lowercase and strip accents so "grunfeld" finds "Grünfeld" and "reti" finds "Réti". */
+const fold = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
 let side: "all" | "w" | "b" = "all";
 let query = "";
 let tag = "";
@@ -35,12 +38,12 @@ export function renderLibrary() {
   <div class="cards" id="lib-cards"></div>`;
 
   const draw = () => {
-    const q = query.trim().toLowerCase();
+    const q = fold(query.trim());
     const list = STARTERS.filter(
       (s) =>
         (side === "all" || s.side === side) &&
         (!tag || s.tags.includes(tag)) &&
-        (!q || `${s.name} ${s.blurb} ${s.tags.join(" ")}`.toLowerCase().includes(q)),
+        (!q || fold(`${s.name} ${s.blurb} ${s.tags.join(" ")}`).includes(q)),
     );
     const el = document.getElementById("lib-cards")!;
     document.getElementById("lib-count")!.textContent = `${list.length} of ${STARTERS.length}`;
