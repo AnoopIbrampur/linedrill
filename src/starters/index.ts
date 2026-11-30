@@ -15,6 +15,7 @@ import { kingsGambit } from "./kingsGambit";
 import { evans } from "./evans";
 import { najdorf } from "./najdorf";
 import { french } from "./french";
+import { scandinavian } from "./scandinavian";
 
 export const STARTERS: Starter[] = [
   italian,
@@ -31,6 +32,7 @@ export const STARTERS: Starter[] = [
   evans,
   najdorf,
   french,
+  scandinavian,
 ];
 
 /** Seeded into a brand-new user's list; the rest live in the library. */
