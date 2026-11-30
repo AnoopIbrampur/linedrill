@@ -130,7 +130,7 @@ body[data-view="train"] main, body[data-view="edit"] main { max-width: 1280px; p
 .btn.primary { background: var(--tint); color: var(--on-tint); }
 .btn.primary:hover { background: color-mix(in srgb, var(--tint) 88%, black); }
 .btn.danger { color: var(--bad); }
-.btn.big { min-height: 48px; padding: 0 var(--s6); font-size: 1.0625rem; }
+.btn.lg { min-height: 48px; padding: 0 var(--s6); font-size: 1.0625rem; }
 .btn .ico { width: 17px; height: 17px; }
 .icon-btn { width: 44px; height: 44px; padding: 0; }
 .back { display: inline-flex; align-items: center; gap: 2px; color: var(--tint-text); font-size: 0.9375rem; margin-bottom: var(--s3); }

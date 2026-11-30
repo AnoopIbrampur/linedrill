@@ -82,7 +82,3 @@ export function download(filename: string, text: string, type = "text/plain") {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-
-export function pieceIcon(side: "w" | "b") {
-  return `<span class="side-dot ${side}" aria-hidden="true"></span>`;
-}

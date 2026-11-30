@@ -2,7 +2,7 @@
 import { STARTERS, type Starter } from "./starters";
 import { listLines, parsePgn } from "./tree";
 import { data } from "./store";
-import { addStarter, app, esc, pieceIcon, toast } from "./ui";
+import { addStarter, app, esc, toast } from "./ui";
 import { icon } from "./icons";
 
 const lineCounts = new Map<string, number>();
@@ -49,7 +49,7 @@ export function renderLibrary() {
           .map((s) => {
             const added = data.repertoires.some((r) => r.id === s.id);
             return `<div class="card ${added ? "" : "ghost"}">
-              <div class="card-top">${pieceIcon(s.side)}<span class="pill ${s.side}">${s.side === "w" ? "White" : "Black"}</span><span class="muted tiny lib-lines">${linesIn(s)} lines</span></div>
+              <div class="card-top"><span class="pill ${s.side}">${s.side === "w" ? "White" : "Black"}</span><span class="muted tiny lib-lines">${linesIn(s)} lines</span></div>
               <h3>${esc(s.name)}</h3>
               <p class="muted small">${esc(s.blurb)}</p>
               <div class="tag-row small-tags">${s.tags.map((t) => `<span class="mini-tag">${esc(t)}</span>`).join("")}</div>

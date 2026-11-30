@@ -1,6 +1,6 @@
 import "./style.css";
 import { data, exportJson, importJson, progressOf, relTime, save, streak, today } from "./store";
-import { app, addStarter, createRepertoire, download, esc, go, pieceIcon, repById, repStats, sideLabel, toast } from "./ui";
+import { app, addStarter, createRepertoire, download, esc, go, repById, repStats, sideLabel, toast } from "./ui";
 import { STARTERS, DEFAULT_STARTERS } from "./starters";
 import { renderTrain, stopTraining, type Mode } from "./train";
 import { renderEditor, stopEditor } from "./editor";
@@ -42,10 +42,10 @@ function home() {
   const mostDue = [...reps].sort((a, b) => b.s.due.length - a.s.due.length)[0];
   const mostFresh = [...reps].sort((a, b) => b.s.fresh.length - a.s.fresh.length)[0];
   const cta = due
-    ? `<a class="btn primary big" href="#/train/${mostDue.r.id}/practice">${icon("practice")}Review ${mostDue.s.due.length} due in ${esc(mostDue.r.name)}</a>`
+    ? `<a class="btn primary lg" href="#/train/${mostDue.r.id}/practice">${icon("practice")}Review ${mostDue.s.due.length} due in ${esc(mostDue.r.name)}</a>`
     : fresh
-      ? `<a class="btn primary big" href="#/train/${mostFresh.r.id}/learn">${icon("learn")}Learn a new ${esc(mostFresh.r.name)} line</a>`
-      : `<a class="btn primary big" href="#/library">${icon("library")}Pick an opening</a>`;
+      ? `<a class="btn primary lg" href="#/train/${mostFresh.r.id}/learn">${icon("learn")}Learn a new ${esc(mostFresh.r.name)} line</a>`
+      : `<a class="btn primary lg" href="#/library">${icon("library")}Pick an opening</a>`;
   app().innerHTML = `
   <section class="hero">
     <div>
@@ -66,7 +66,7 @@ function home() {
       .map(({ r, s }) => {
         const pct = s.lines.length ? Math.round((s.learned.length / s.lines.length) * 100) : 0;
         return `<a class="card" href="#/rep/${r.id}">
-          <div class="card-top">${pieceIcon(r.side)}<span class="pill ${r.side}">${sideLabel(r)}</span>${s.due.length ? `<span class="due-badge">${s.due.length} due</span>` : ""}</div>
+          <div class="card-top"><span class="pill ${r.side}">${sideLabel(r)}</span>${s.due.length ? `<span class="due-badge">${s.due.length} due</span>` : ""}</div>
           <h3>${esc(r.name)}</h3>
           <div class="bar"><span style="width:${pct}%"></span></div>
           <p class="muted small">${s.learned.length}/${s.lines.length} lines learned${r.coverage ? ` · ${Math.round(r.coverage.score * 100)}% coverage` : ""}${r.arenaRating ? ` · Arena ${Math.round(r.arenaRating)}` : ""}</p>
