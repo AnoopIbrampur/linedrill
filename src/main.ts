@@ -103,16 +103,22 @@ function repPage(id: string) {
       <p class="muted">${s.lines.length} lines · ${countNodes(rep.root)} positions · ${s.learned.length} learned · ${s.due.length} due</p>
     </div>
     <div class="row gap">
-      <a class="btn" href="#/edit/${rep.id}">Edit moves</a>
-      <button class="btn" id="b-pgn">Export PGN</button>
-      <button class="btn" id="b-rename">Rename</button>
-      <button class="btn danger" id="b-delete">Delete</button>
+      <a class="btn" href="#/edit/${rep.id}">${icon("pencil")}Edit moves</a>
+      <details class="menu" id="rep-menu">
+        <summary class="btn icon-btn" aria-label="More actions">${icon("more")}</summary>
+        <div class="menu-pop" role="menu">
+          <button role="menuitem" id="b-pgn">${icon("download")}Export PGN</button>
+          <button role="menuitem" id="b-rename">${icon("pencil")}Rename</button>
+          <hr />
+          <button role="menuitem" class="danger" id="b-delete">${icon("trash")}Delete repertoire</button>
+        </div>
+      </details>
     </div>
   </div>
   <div class="modes">
     ${modes
       .map((x) => `<a class="mode ${x.locked ? "locked" : ""} ${x.m === "practice" && s.due.length ? "hot" : ""}" href="#/train/${rep.id}/${x.m}">
-        <b>${x.t}</b><span class="muted small">${x.d}</span>${x.badge ? `<span class="mode-badge">${x.badge}</span>` : ""}</a>`)
+        <span class="mode-ico ${x.m}">${icon(x.m)}</span><b>${x.t}</b><span class="muted small">${x.d}</span>${x.badge ? `<span class="mode-badge">${x.badge}</span>` : ""}</a>`)
       .join("")}
   </div>
   ${gaps.length ? `<div class="section-head"><h2>Gaps found in Arena</h2><button class="btn" id="b-cleargaps">Clear</button></div>
@@ -122,7 +128,7 @@ function repPage(id: string) {
     .join("")}</div>` : ""}
   ${coverageHtml(rep)}
   <div class="section-head"><h2>Lines</h2></div>
-  <table class="lines">
+  <div class="list-group"><table class="lines">
     <thead><tr><th>Line</th><th>Status</th><th>Reviews</th></tr></thead>
     <tbody>${s.lines
       .map((l) => {
@@ -132,7 +138,7 @@ function repPage(id: string) {
         return `<tr><td><a href="#/edit/${rep.id}/${encodeURIComponent(l.id)}"><code>${esc(txt)}</code></a></td><td>${status}</td><td>${p ? `${p.reviews}${p.lapses ? ` <span class="muted">(${p.lapses} lapses)</span>` : ""}` : "–"}</td></tr>`;
       })
       .join("")}</tbody>
-  </table>
+  </table></div>
   ${!s.lines.length ? `<p class="muted">No lines yet. <a href="#/edit/${rep.id}">Add some moves</a>.</p>` : ""}`;
   document.getElementById("b-pgn")!.onclick = () => download(`${rep.name.replace(/\W+/g, "_")}.pgn`, toPgn(rep));
   document.getElementById("b-rename")!.onclick = () => {
@@ -147,6 +153,14 @@ function repPage(id: string) {
     go("#/");
   };
   bindCoverage(rep, () => repPage(id));
+  // Close the overflow menu on outside click or Escape.
+  const menu = document.getElementById("rep-menu") as HTMLDetailsElement;
+  const closeMenu = (e: Event) => {
+    if (!document.body.contains(menu)) return document.removeEventListener("pointerdown", closeMenu);
+    if (e instanceof KeyboardEvent ? e.key === "Escape" : !menu.contains(e.target as Node)) menu.open = false;
+  };
+  document.addEventListener("pointerdown", closeMenu);
+  menu.addEventListener("keydown", closeMenu);
   const cg = document.getElementById("b-cleargaps");
   if (cg) cg.onclick = () => { rep.gaps = {}; save(); repPage(id); };
 }
