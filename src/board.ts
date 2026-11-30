@@ -10,6 +10,15 @@ import type { Side } from "./tree";
 
 export type MoveHandler = (move: Move) => void;
 
+/** One played half-move, kept so the user can step back through the game. */
+export interface PlyRec {
+  san: string;
+  from: string;
+  to: string;
+  fen: string; // position after the move
+  color: Side;
+}
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export class Board {
   cb: any;
@@ -17,8 +26,21 @@ export class Board {
   private onMove: MoveHandler | null = null;
   private inputSide: Side | null = null;
 
+  /** Moves played since the last reset, and how many of them the board is showing. */
+  history: PlyRec[] = [];
+  startFen: string;
+  view = 0;
+  private flipped = false;
+  private side: Side = "w";
+  private saved: { arrows: any[]; markers: any[] } | null = null;
+  private listeners: (() => void)[] = [];
+  /** Called when the user presses "forward" while already at the latest move. */
+  onForwardAtLive: (() => void) | null = null;
+
   constructor(el: HTMLElement, orientation: Side = "w") {
     this.chess = new Chess();
+    this.startFen = this.chess.fen();
+    this.side = orientation;
     this.cb = new Chessboard(el, {
       position: this.chess.fen(),
       orientation: orientation === "w" ? COLOR.white : COLOR.black,
@@ -43,16 +65,96 @@ export class Board {
 
   async reset(fen?: string) {
     this.chess = fen ? new Chess(fen) : new Chess();
+    this.startFen = this.chess.fen();
+    this.history = [];
+    this.view = 0;
+    this.saved = null;
     this.clearAnnotations();
     await this.cb.setPosition(this.chess.fen(), false);
+    this.emit();
+  }
+
+  /** The side at the bottom of the board, respecting a manual flip. */
+  get bottom(): Side {
+    return this.flipped ? (this.side === "w" ? "b" : "w") : this.side;
   }
 
   async setOrientation(side: Side) {
-    await this.cb.setOrientation(side === "w" ? COLOR.white : COLOR.black);
+    this.side = side;
+    await this.cb.setOrientation(this.bottom === "w" ? COLOR.white : COLOR.black);
+    this.emit();
+  }
+
+  async flip() {
+    this.flipped = !this.flipped;
+    await this.setOrientation(this.side);
+  }
+
+  // ---- history navigation ----
+  get live() {
+    return this.view === this.history.length;
+  }
+
+  onChange(fn: () => void) {
+    this.listeners.push(fn);
+  }
+
+  private emit() {
+    for (const fn of this.listeners) fn();
+  }
+
+  fenAt(i: number) {
+    return i <= 0 ? this.startFen : this.history[i - 1].fen;
+  }
+
+  /** Show the position after `i` half-moves (0 = start). Input is paused until back at the latest move. */
+  async goto(i: number) {
+    i = Math.max(0, Math.min(this.history.length, i));
+    if (i === this.view) return;
+    if (this.live) {
+      // leaving the live position: stash hints/arrows so they come back on return
+      this.saved = {
+        arrows: this.cb.getArrows().map((a: any) => ({ type: a.type, from: a.from, to: a.to })),
+        markers: this.cb.getMarkers().filter((m: any) => m.type !== MARKER_TYPE.square).map((m: any) => ({ type: m.type, square: m.square })),
+      };
+    }
+    this.view = i;
+    this.cb.removeArrows();
+    this.cb.removeMarkers();
+    if (this.live && this.saved) {
+      for (const a of this.saved.arrows) this.cb.addArrow(a.type, a.from, a.to);
+      for (const m of this.saved.markers) this.cb.addMarker(m.type, m.square);
+      this.saved = null;
+    } else if (i > 0) {
+      const r = this.history[i - 1];
+      this.cb.addMarker(MARKER_TYPE.frame, r.from);
+      this.cb.addMarker(MARKER_TYPE.frame, r.to);
+    }
+    this.emit();
+    await this.cb.setPosition(this.fenAt(i), true);
+  }
+
+  back() { return this.goto(this.view - 1); }
+  first() { return this.goto(0); }
+  last() { return this.goto(this.history.length); }
+  forward() {
+    if (this.live) return this.onForwardAtLive?.();
+    return this.goto(this.view + 1);
+  }
+
+  private async snapToLive() {
+    if (!this.live) await this.goto(this.history.length);
+  }
+
+  private record(mv: Move) {
+    this.history.push({ san: mv.san, from: mv.from, to: mv.to, fen: this.chess.fen(), color: mv.color as Side });
+    this.view = this.history.length;
+    this.emit();
   }
 
   /** Play a move programmatically (SAN). Returns the move or null. */
   async play(san: string, animate = true): Promise<Move | null> {
+    await this.snapToLive();
     let mv: Move;
     try {
       mv = this.chess.move(san);
@@ -61,13 +163,18 @@ export class Board {
     }
     this.clearAnnotations();
     this.lastMove(mv.from, mv.to);
+    this.record(mv);
     await this.cb.setPosition(this.chess.fen(), animate);
     return mv;
   }
 
   async undo() {
+    await this.snapToLive();
     this.chess.undo();
+    this.history.pop();
+    this.view = this.history.length;
     this.clearAnnotations();
+    this.emit();
     await this.cb.setPosition(this.chess.fen(), true);
   }
 
@@ -78,11 +185,13 @@ export class Board {
   }
 
   hintSquare(sq: string) {
+    this.snapToLive();
     this.cb.addMarker(MARKER_TYPE.circlePrimary, sq);
   }
 
   arrow(from: string, to: string, kind: "good" | "bad" | "info" = "good") {
     const t = kind === "good" ? ARROW_TYPE.success : kind === "bad" ? ARROW_TYPE.danger : ARROW_TYPE.info;
+    this.snapToLive();
     this.cb.addArrow(t, from, to);
   }
 
@@ -114,6 +223,11 @@ export class Board {
     this.cb.enableMoveInput((ev: any) => {
       switch (ev.type) {
         case INPUT_EVENT_TYPE.moveInputStarted: {
+          if (!this.live) {
+            // touching the board while looking back returns to the game, like on chess.com
+            this.goto(this.history.length);
+            return false;
+          }
           if (!this.accepting || this.chess.turn() !== this.inputSide) return false;
           return this.chess.moves({ square: ev.squareFrom, verbose: true }).length > 0;
         }
@@ -129,6 +243,7 @@ export class Board {
           const mv = this.pending;
           this.pending = null;
           if (!mv) return;
+          this.record(mv);
           // re-sync rendering (castling rook, en passant, promotion), then hand off
           setTimeout(() => {
             this.cb.setPosition(this.chess.fen(), false);
