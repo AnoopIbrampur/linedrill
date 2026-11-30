@@ -24,6 +24,7 @@ Everything runs in the browser. There's no account and no server, and your data 
   - White: Italian, Ruy Lopez, Scotch, Vienna, Evans Gambit, King's Gambit, Queen's Gambit, Catalan, London, Trompowsky, English, Réti, King's Indian Attack, Alapin (2.c3) and Smith-Morra (vs the Sicilian).
   - Black: Sicilian Najdorf, Sicilian Dragon, French, Caro-Kann, Scandinavian, Pirc, Petrov Defense, 1...e5 Open Games, Queen's Gambit Declined, Slav, King's Indian, Grünfeld Defense, Nimzo/Queen's Indian, Benko Gambit, Dutch Leningrad.
 - **Move list and navigation like chess.com**: numbered move list (click any move to jump), player bars with captured pieces and material lead, first/back/forward/latest/flip buttons and arrow keys. Forward at the latest move shows the move you should play (counts as a hint). Touching the board while looking back returns to the game.
+- **Move sounds**: separate synthesized sounds for moves, captures, checks, castling, promotion and mate (toggle in Settings).
 - Day streak, due counts, keyboard shortcuts (`H` hint, `Enter` next, `Esc` back).
 - **Design**: Apple-style interface that follows your system light/dark setting, with translucent bars, a bottom tab bar on phones, visible keyboard focus, and support for reduced motion, reduced transparency and increased contrast.
 
