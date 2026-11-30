@@ -8,7 +8,7 @@ export const trompowsky: Starter = {
   blurb: "1.d4 Nf6 2.Bg5: sidestep the big Indian theory and take the game into your own territory on move two.",
   pgn: `
 1. d4 Nf6 2. Bg5 {The Trompowsky: threaten to wreck Black's pawns.} Ne4
-( 2... e6 3. e4 {Grab the centre while the knight is pinned in spirit.} h6 4. Bxf6 Qxf6 5. Nc3 d6 6. Qd2 g5 7. O-O-O {Opposite-side play with a big centre.} )
+( 2... e6 3. e4 {Take the full centre at once.} h6 4. Bxf6 Qxf6 5. Nc3 d6 6. Qd2 g5 7. O-O-O {Opposite-side play with a big centre.} )
 ( 2... d5 3. Bxf6 exf6 4. e3 Bd6 5. c4 dxc4 6. Bxc4 O-O 7. Nc3 {Black's doubled f-pawns limit their minor pieces.} )
 ( 2... c5 3. Bxf6 gxf6 4. d5 Qb6 5. Qc1 {Cover b2 and keep the space.} f5 6. c3 )
 ( 2... g6 3. Bxf6 exf6 4. e3 Bg7 5. g3 O-O 6. Bg2 {Shut the g7 bishop out with c3 and a solid centre.} )
