@@ -16,15 +16,18 @@ Everything runs in the browser. There's no account and no server, and your data 
   - **Time Trial**: 2 minutes, +1 per correct move, a mistake costs 5 s, best score saved per repertoire.
   - **Puzzles**: dropped into a random position from the middle of one of your lines, with no move history. Find your next 1 to 3 moves. Best streak is saved, and a missed puzzle makes that line due in Practice right away.
   - **Arena**: rated games (start 950, per repertoire, unlocks after 2 learned lines). One wrong move loses. With a Lichess token, opponents sample the moves real Lichess players make at your rating. When they leave your repertoire, you win and the position is logged under **Gaps** so you can add an answer in one click.
+- **Coverage score.** Checks your repertoire against real Lichess games at a rating you pick: the share of games where the opponent stays inside your prep until your line ends, plus the gaps you'll hit most often, ranked by how often they come up. One click on a gap opens the editor there. Needs a Lichess token (see below).
 - **Wrong moves explained.** You see the repertoire move with its note, and you're told when a move is another line of your own repertoire.
 - **Import**: paste or upload PGN (nested variations become separate lines, `{comments}` become notes), or import a public/unlisted Lichess study.
 - **Editor**: play moves on the board to add them, write notes, prune branches, merge more PGN, export the whole repertoire as PGN.
-- **Four starter repertoires** (Italian, London, Caro-Kann, QGD) with original notes.
+- **Opening library: 21 ready-made repertoires** with original notes, filterable by side, tag and search.
+  - White: Italian, Ruy Lopez, Scotch, Vienna, Evans Gambit, King's Gambit, Queen's Gambit, London, English, Smith-Morra (vs the Sicilian).
+  - Black: Sicilian Najdorf, French, Caro-Kann, Scandinavian, Pirc, 1...e5 Open Games, Queen's Gambit Declined, Slav, King's Indian, Nimzo/Queen's Indian, Dutch Leningrad.
 - Day streak, due counts, keyboard shortcuts (`H` hint, `Enter` next, `Esc` back), and it works on mobile.
 
 ## Lichess explorer token
 
-The Lichess opening explorer now requires authentication. To have Arena use real-player moves, create a personal token at <https://lichess.org/account/oauth/token/create> with **no scopes**, and paste it in Settings. It is stored only in your browser. Without a token, Arena opponents choose among your own prepared replies.
+The Lichess opening explorer now requires authentication. To have Arena use real-player moves and to calculate coverage, create a personal token at <https://lichess.org/account/oauth/token/create> with **no scopes**, and paste it in Settings. It is stored only in your browser. Without a token, Arena opponents choose among your own prepared replies.
 
 ## Run
 
@@ -37,7 +40,6 @@ npm run build    # static site in dist/
 
 ## Not included (yet)
 
-- A coverage score of the whole repertoire against Lichess games (Arena's gap log covers part of this)
 - Cloud sync between devices (use export/import)
 
 ## Credits
