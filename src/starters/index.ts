@@ -23,6 +23,7 @@ import { openGamesBlack } from "./openGamesBlack";
 import { pirc } from "./pirc";
 import { dutch } from "./dutch";
 import { catalan } from "./catalan";
+import { grunfeld } from "./grunfeld";
 
 export const STARTERS: Starter[] = [
   italian,
@@ -47,6 +48,7 @@ export const STARTERS: Starter[] = [
   pirc,
   dutch,
   catalan,
+  grunfeld,
 ];
 
 /** Seeded into a brand-new user's list; the rest live in the library. */
