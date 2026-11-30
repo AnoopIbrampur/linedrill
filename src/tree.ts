@@ -22,6 +22,7 @@ export interface Repertoire {
   builtin?: boolean;
   arenaRating?: number;
   gaps?: Record<string, { fen: string; path: string[]; san: string; games: number }>;
+  coverage?: { score: number; rating: number; at: number; positions: number; gaps: { path: string[]; san: string; reach: number; games: number }[] };
 }
 
 export interface Line {

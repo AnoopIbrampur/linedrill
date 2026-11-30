@@ -90,6 +90,16 @@ table.lines { width: 100%; border-collapse: collapse; }
 .gap-item { display: flex; justify-content: space-between; background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; text-decoration: none; }
 .gap-item:hover { border-color: var(--accent); }
 
+/* Coverage */
+.cov-box { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.cov-box select { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; }
+.cov-result { display: flex; align-items: center; gap: 18px; }
+.cov-result p { margin: .2em 0; }
+.cov-score { font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 120px; }
+.cov-score.good { color: var(--good); }
+.cov-score.ok { color: var(--accent); }
+.cov-score.low { color: var(--bad); }
+
 /* Library */
 .lib-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 26px; padding: 18px; background: linear-gradient(120deg, #2a2412, var(--bg2)); border: 1px solid #4a3c18; border-radius: var(--radius); text-decoration: none; }
 .lib-banner div { display: flex; flex-direction: column; gap: 2px; }

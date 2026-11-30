@@ -5,6 +5,7 @@ import { STARTERS, DEFAULT_STARTERS } from "./starters";
 import { renderTrain, stopTraining, type Mode } from "./train";
 import { renderEditor, stopEditor } from "./editor";
 import { renderLibrary } from "./library";
+import { bindCoverage, coverageHtml } from "./coveragePanel";
 import { listLines, toPgn, countNodes } from "./tree";
 import { fetchStudyPgn, setToken } from "./lichess";
 
@@ -43,7 +44,7 @@ function home() {
           <div class="card-top">${pieceIcon(r.side)}<span class="pill ${r.side}">${sideLabel(r)}</span>${s.due.length ? `<span class="due-badge">${s.due.length} due</span>` : ""}</div>
           <h3>${esc(r.name)}</h3>
           <div class="bar"><span style="width:${pct}%"></span></div>
-          <p class="muted small">${s.learned.length}/${s.lines.length} lines learned${r.arenaRating ? ` · Arena ${Math.round(r.arenaRating)}` : ""}</p>
+          <p class="muted small">${s.learned.length}/${s.lines.length} lines learned${r.coverage ? ` · ${Math.round(r.coverage.score * 100)}% coverage` : ""}${r.arenaRating ? ` · Arena ${Math.round(r.arenaRating)}` : ""}</p>
         </a>`;
       })
       .join("")}
@@ -94,6 +95,7 @@ function repPage(id: string) {
   <div class="gaps">${gaps
     .map(([k, g]) => `<a class="gap-item" href="#/edit/${rep.id}/${encodeURIComponent(k)}"><code>${esc(k)}</code><span class="muted small">${g.games ? `${g.games.toLocaleString()} games` : ""}</span></a>`)
     .join("")}</div>` : ""}
+  ${coverageHtml(rep)}
   <div class="section-head"><h2>Lines</h2></div>
   <table class="lines">
     <thead><tr><th>Line</th><th>Status</th><th>Reviews</th></tr></thead>
@@ -119,6 +121,7 @@ function repPage(id: string) {
     save();
     go("#/");
   };
+  bindCoverage(rep, () => repPage(id));
   const cg = document.getElementById("b-cleargaps");
   if (cg) cg.onclick = () => { rep.gaps = {}; save(); repPage(id); };
 }
