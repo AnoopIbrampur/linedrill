@@ -5,6 +5,7 @@ import { STARTERS, DEFAULT_STARTERS } from "./starters";
 import { renderTrain, stopTraining, type Mode } from "./train";
 import { renderEditor, stopEditor } from "./editor";
 import { renderLibrary } from "./library";
+import { renderPlay, stopPlay } from "./play";
 import { bindCoverage, coverageHtml } from "./coveragePanel";
 import { listLines, toPgn, countNodes } from "./tree";
 import { fetchStudyPgn, setToken } from "./lichess";
@@ -22,6 +23,7 @@ if (!localStorage.getItem("linedrill:seeded")) {
 const NAV: { href: string; label: string; ico: IconName; views: string[] }[] = [
   { href: "#/", label: "Repertoires", ico: "layers", views: ["home", "rep", "train", "edit"] },
   { href: "#/library", label: "Library", ico: "library", views: ["library"] },
+  { href: "#/play", label: "Play", ico: "bot", views: ["play"] },
   { href: "#/new", label: "New", ico: "plusCircle", views: ["new"] },
   { href: "#/settings", label: "Settings", ico: "sliders", views: ["settings"] },
 ];
@@ -81,6 +83,10 @@ function home() {
   <a class="lib-banner" href="#/library">
     <div><span class="mode-ico learn">${icon("library")}</span><div><b>Opening library</b><span class="muted small">${STARTERS.length} ready-made repertoires · ${missing.length} not added yet</span></div></div>
     <span class="btn">Browse${icon("chevronRight")}</span>
+  </a>
+  <a class="lib-banner" href="#/play">
+    <div><span class="mode-ico bot">${icon("bot")}</span><div><b>Play the bot</b><span class="muted small">Full games at ~600, ~1050 or ~1600 · opens with library lines</span></div></div>
+    <span class="btn">Play${icon("chevronRight")}</span>
   </a>`;
 }
 
@@ -330,6 +336,7 @@ function settingsPage() {
 function route() {
   stopTraining();
   stopEditor();
+  stopPlay();
   const parts = location.hash.replace(/^#\/?/, "").split("/");
   document.body.dataset.view = parts[0] || "home";
   markNav(parts[0] || "home");
@@ -345,6 +352,7 @@ function route() {
     case "new": return newPage();
     case "settings": return settingsPage();
     case "library": return renderLibrary();
+    case "play": return renderPlay();
     default: return home();
   }
 }
