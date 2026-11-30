@@ -8,11 +8,27 @@ import { renderLibrary } from "./library";
 import { bindCoverage, coverageHtml } from "./coveragePanel";
 import { listLines, toPgn, countNodes } from "./tree";
 import { fetchStudyPgn, setToken } from "./lichess";
+import { icon, type IconName } from "./icons";
 
 // Seed the starter repertoires on first run.
 if (!localStorage.getItem("linedrill:seeded")) {
   for (const id of DEFAULT_STARTERS) addStarter(id);
   localStorage.setItem("linedrill:seeded", "1");
+}
+
+const NAV: { href: string; label: string; ico: IconName; views: string[] }[] = [
+  { href: "#/", label: "Repertoires", ico: "layers", views: ["home", "rep", "train", "edit"] },
+  { href: "#/library", label: "Library", ico: "library", views: ["library"] },
+  { href: "#/new", label: "New", ico: "plusCircle", views: ["new"] },
+  { href: "#/settings", label: "Settings", ico: "sliders", views: ["settings"] },
+];
+document.getElementById("nav")!.innerHTML = NAV.map((n) => `<a href="${n.href}">${icon(n.ico)}<span>${n.label}</span></a>`).join("");
+
+function markNav(view: string) {
+  document.querySelectorAll<HTMLAnchorElement>("#nav a").forEach((a, i) => {
+    if (NAV[i].views.includes(view)) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
 }
 
 function home() {
@@ -249,7 +265,12 @@ function route() {
   stopEditor();
   const parts = location.hash.replace(/^#\/?/, "").split("/");
   document.body.dataset.view = parts[0] || "home";
+  markNav(parts[0] || "home");
   window.scrollTo(0, 0);
+  const el = app();
+  el.classList.remove("view-in");
+  void el.offsetWidth; // restart the entrance fade
+  el.classList.add("view-in");
   switch (parts[0]) {
     case "rep": return repPage(parts[1]);
     case "train": return renderTrain(parts[1], parts[2] as Mode);

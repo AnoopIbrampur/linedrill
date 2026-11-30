@@ -2,8 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>LineDrill · opening trainer</title>
+    <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <meta name="description" content="Free, open-source chess opening trainer. Build repertoires, then drill them with spaced repetition." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>" />
     <link rel="stylesheet" href="./cm/chessboard.css" />
@@ -13,12 +15,7 @@
   <body>
     <header class="top">
       <a href="#/" class="brand"><span class="logo">♞</span> LineDrill</a>
-      <nav>
-        <a href="#/">Repertoires</a>
-        <a href="#/library">Library</a>
-        <a href="#/new">New</a>
-        <a href="#/settings">Settings</a>
-      </nav>
+      <nav id="nav" aria-label="Main"></nav>
     </header>
     <main id="app"></main>
     <script type="module" src="/src/main.ts"></script>
