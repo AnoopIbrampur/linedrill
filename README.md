@@ -22,7 +22,7 @@ Everything runs in the browser. There's no account and no server, and your data 
 - **Editor**: play moves on the board to add them, write notes, prune branches, merge more PGN, export the whole repertoire as PGN.
 - **Opening library: 30 ready-made repertoires (15 per side)** with original notes, filterable by side, tag and accent-insensitive search.
   - White: Italian, Ruy Lopez, Scotch, Vienna, Evans Gambit, King's Gambit, Queen's Gambit, Catalan, London, Trompowsky, English, Réti, King's Indian Attack, Alapin (2.c3) and Smith-Morra (vs the Sicilian).
-  - Black: Sicilian Najdorf, Sicilian Dragon, French, Caro-Kann, Scandinavian, Pirc, Petrov, 1...e5 Open Games, Queen's Gambit Declined, Slav, King's Indian, Grünfeld, Nimzo/Queen's Indian, Benko Gambit, Dutch Leningrad.
+  - Black: Sicilian Najdorf, Sicilian Dragon, French, Caro-Kann, Scandinavian, Pirc, Petrov Defense, 1...e5 Open Games, Queen's Gambit Declined, Slav, King's Indian, Grünfeld Defense, Nimzo/Queen's Indian, Benko Gambit, Dutch Leningrad.
 - Day streak, due counts, keyboard shortcuts (`H` hint, `Enter` next, `Esc` back).
 - **Design**: Apple-style interface that follows your system light/dark setting, with translucent bars, a bottom tab bar on phones, visible keyboard focus, and support for reduced motion, reduced transparency and increased contrast.
 
