@@ -7,6 +7,7 @@ import { childrenAt, pickPuzzle, sideOfPly, type Line, type Repertoire, type Mov
 import { explorerMoves, hasExplorer, total, ExplorerAuthError } from "./lichess";
 import { sfx } from "./sfx";
 import { icon } from "./icons";
+import { mountGameUI, navHtml, navKey } from "./gameui";
 
 export type Mode = "learn" | "practice" | "drill" | "trial" | "puzzles" | "arena";
 
@@ -39,15 +40,21 @@ function shell(rep: Repertoire, mode: Mode): Ctx {
   const info = MODE_INFO[mode];
   app().innerHTML = `
   <div class="train">
-    <div class="board-col"><div id="board" class="board"></div></div>
+    <div class="board-col">
+      <div class="player" id="pl-top"></div>
+      <div id="board" class="board"></div>
+      <div class="player" id="pl-bot"></div>
+      ${navHtml()}
+    </div>
     <aside class="panel">
       <a class="back" href="#/rep/${rep.id}">${icon("chevronLeft")}${esc(rep.name)}</a>
       <h2>${info.title} <span class="pill ${rep.side}">${sideLabel(rep)}</span></h2>
       <p class="muted small">${info.sub}</p>
       <div id="status" class="status"></div>
-      <div id="feed" class="feed" aria-live="polite"></div>
       <div id="actions" class="actions"></div>
-      <p class="muted tiny keys">Keys: <kbd>H</kbd> hint · <kbd>Enter</kbd> next · <kbd>Esc</kbd> back</p>
+      <div class="moves" id="moves" aria-label="Moves played"></div>
+      <div id="feed" class="feed" aria-live="polite"></div>
+      <p class="muted tiny keys"><kbd>←</kbd><kbd>→</kbd> step through moves · <kbd>H</kbd> hint · <kbd>F</kbd> flip · <kbd>Enter</kbd> next · <kbd>Esc</kbd> back</p>
     </aside>
   </div>`;
   const board = new Board(document.getElementById("board")!, rep.side);
@@ -60,8 +67,12 @@ function shell(rep: Repertoire, mode: Mode): Ctx {
     runner: null,
     alive: true,
   };
+  // Forward at the latest move shows the move you're supposed to play.
+  board.onForwardAtLive = () => ctx.runner?.reveal();
+  mountGameUI(app(), board, (side) => (side === rep.side ? "You" : "Opponent"));
   const onKey = (e: KeyboardEvent) => {
     if ((e.target as HTMLElement).tagName === "INPUT") return;
+    if (navKey(e, board)) return;
     if (e.key === "h" || e.key === "H") ctx.runner?.hint();
     if (e.key === "Enter") (ctx.actions.querySelector("[data-primary]") as HTMLButtonElement | null)?.click();
     if (e.key === "Escape") go(`#/rep/${rep.id}`);

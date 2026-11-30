@@ -80,6 +80,16 @@ export class LineRunner {
     this.hints++;
   }
 
+  /** "Forward" at the latest position: show the move you should play (counts as a hint). */
+  reveal() {
+    const node = this.expected();
+    if (!node || this.aborted || sideOfPly(this.ply) !== this.o.rep.side || this.hintLevel >= 2) return;
+    this.o.board.arrow(node.from, node.to, "info");
+    this.hintLevel = 2;
+    this.hints++;
+    this.o.onFeedback({ kind: "info", text: `Your move here is ${node.san}${node.comment ? `: ${node.comment}` : "."}` });
+  }
+
   private expected() {
     return this.o.line.nodes[this.ply] ?? null;
   }

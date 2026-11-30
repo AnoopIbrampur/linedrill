@@ -284,7 +284,7 @@ select { appearance: none; background: var(--surface-2) url("data:image/svg+xml,
 
 /* ---------- Training ---------- */
 .train { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s6); align-items: start; }
-.board-col { width: 100%; max-width: min(78vh, 760px); justify-self: center; }
+.board-col { width: 100%; max-width: min(calc(100dvh - 270px), 760px); min-width: 280px; justify-self: center; }
 .board { width: 100%; aspect-ratio: 1; box-shadow: var(--shadow-2); } /* no overflow:hidden: it would clip dragged pieces */
 .board-nav { display: flex; gap: var(--s2); justify-content: center; margin-top: var(--s3); }
 .panel { background: var(--surface); border-radius: var(--r-xl); padding: var(--s5); position: sticky; top: calc(var(--header-h) + var(--s4)); box-shadow: var(--shadow-1); }
@@ -432,3 +432,31 @@ input[type="file"] { min-height: 0; padding: 8px; font-size: 0.875rem; }
 .hero-cta .btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .form + h2 { margin-top: var(--s10); }
 #wipe { margin-left: auto; }
+
+/* ---------- Game furniture: player bars, move list ---------- */
+.player { display: flex; align-items: center; gap: var(--s2); height: 40px; padding: 0 2px; }
+.player:first-child { margin-bottom: var(--s2); }
+#board + .player { margin-top: var(--s2); }
+.avatar { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: var(--fill-strong); flex: none; }
+.avatar.w { background: #d9d4c7; }
+.avatar.b { background: #3a3a3c; }
+.avatar .av { width: 26px; height: 26px; }
+.pname { font-weight: 600; font-size: 0.9375rem; letter-spacing: -0.01em; }
+.caps { display: flex; align-items: center; margin-left: var(--s1); min-width: 0; overflow: hidden; }
+.caps .cap { width: 20px; height: 20px; margin-right: -7px; flex: none; }
+.caps .lead { margin-left: 12px; font: 600 0.8125rem/1 var(--font); color: var(--muted); font-variant-numeric: tabular-nums; }
+.to-move { margin-left: auto; width: 9px; height: 9px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px var(--good-soft); flex: none; }
+.game-nav .btn:disabled { opacity: .3; }
+
+.moves { margin: var(--s3) 0; max-height: 196px; overflow-y: auto; background: var(--surface-2); border-radius: var(--r-md); padding: 4px; font-variant-numeric: tabular-nums; overscroll-behavior: contain; }
+.moves-empty { margin: 0; padding: 10px 8px; }
+.mrow { display: grid; grid-template-columns: 2.6em 1fr 1fr; align-items: center; border-radius: 6px; }
+.mrow:nth-child(even) { background: color-mix(in srgb, var(--fill) 50%, transparent); }
+.mnum { color: var(--faint); font: 0.8125rem/1 var(--mono); padding-left: 8px; }
+.mv { justify-self: start; border: 0; background: none; color: var(--text); font: 600 0.875rem/1 var(--font); padding: 7px 8px; margin: 1px 0; border-radius: 6px; cursor: pointer; touch-action: manipulation; }
+.mv:hover { background: var(--fill-strong); }
+.mv.cur { background: var(--tint); color: var(--on-tint); }
+.mv.empty { color: var(--faint); cursor: default; font-weight: 400; }
+.reviewing #board { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tint) 55%, transparent), var(--shadow-2); }
+@media (max-width: 900px) { .board-col { max-width: 640px; } }
+@media (pointer: coarse) { .mv { padding: 10px 10px; } }
