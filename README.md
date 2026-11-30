@@ -9,11 +9,12 @@ Everything runs in the browser. There's no account and no server, and your data 
 ## Features
 
 - **Repertoires as move trees.** One side per repertoire. Your side has one move per position, the opponent can have as many replies as you want to prepare. Every root-to-leaf path is a trainable line.
-- **Five training modes**
+- **Six training modes**
   - **Learn**: new lines. First pass shows an arrow and the note for each of your moves, second pass is from memory. Passing it creates the FSRS card.
   - **Practice**: the FSRS due queue. A wrong move grades *Again*, a hint grades *Hard*, clean grades *Good*, and fast & clean grades *Easy*.
   - **Drill**: random lines, no scheduling, clean-streak counter.
   - **Time Trial**: 2 minutes, +1 per correct move, a mistake costs 5 s, best score saved per repertoire.
+  - **Puzzles**: dropped into a random position from the middle of one of your lines, with no move history. Find your next 1 to 3 moves. Best streak is saved, and a missed puzzle makes that line due in Practice right away.
   - **Arena**: rated games (start 950, per repertoire, unlocks after 2 learned lines). One wrong move loses. With a Lichess token, opponents sample the moves real Lichess players make at your rating. When they leave your repertoire, you win and the position is logged under **Gaps** so you can add an answer in one click.
 - **Wrong moves explained.** You see the repertoire move with its note, and you're told when a move is another line of your own repertoire.
 - **Import**: paste or upload PGN (nested variations become separate lines, `{comments}` become notes), or import a public/unlisted Lichess study.
@@ -36,7 +37,6 @@ npm run build    # static site in dist/
 
 ## Not included (yet)
 
-- Puzzles mode
 - A coverage score of the whole repertoire against Lichess games (Arena's gap log covers part of this)
 - Cloud sync between devices (use export/import)
 
