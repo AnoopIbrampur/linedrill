@@ -9,7 +9,7 @@ import { bindCoverage, coverageHtml } from "./coveragePanel";
 import { listLines, toPgn, countNodes } from "./tree";
 import { fetchStudyPgn, setToken } from "./lichess";
 import { icon, type IconName } from "./icons";
-import { applyBoardTheme } from "./themes";
+import { applyBoardTheme, BOARD_THEMES, PIECE_SETS, currentTheme, currentPieceSet } from "./themes";
 
 applyBoardTheme();
 
@@ -242,6 +242,22 @@ function settingsPage() {
   app().innerHTML = `
   <a class="back" href="#/">${icon("chevronLeft")}Repertoires</a>
   <h1>Settings</h1>
+  <h2>Board</h2>
+  <div class="form board-settings">
+    <div class="board-preview" id="bp" aria-hidden="true"></div>
+    <span class="lbl" id="theme-lbl">Theme</span>
+    <div class="theme-grid" role="radiogroup" aria-labelledby="theme-lbl">
+      ${BOARD_THEMES.map((t) => `<button class="theme-swatch" role="radio" data-theme="${t.id}" aria-checked="${t.id === currentTheme().id}">
+        <span class="sw" style="--l:${t.light};--d:${t.dark}"><i></i><i></i><i></i><i></i></span><span>${t.name}</span></button>`).join("")}
+    </div>
+    <span class="lbl" id="pieces-lbl">Pieces</span>
+    <div class="seg-btns" role="radiogroup" aria-labelledby="pieces-lbl">
+      ${PIECE_SETS.map((p) => `<button class="chip ${p.id === currentPieceSet() ? "on" : ""}" role="radio" aria-checked="${p.id === currentPieceSet()}" data-pieces="${p.id}">${p.name}</button>`).join("")}
+    </div>
+    <label class="check"><input id="premoves" type="checkbox" ${s.premoves !== false ? "checked" : ""}/> Premoves</label>
+    <p class="muted tiny">Move a piece while the opponent is thinking and it plays the instant it's your turn. Right-click the board or press Esc to cancel.</p>
+  </div>
+  <h2>Training</h2>
   <div class="form">
     <label class="lbl">Lichess personal token (optional)</label>
     <input id="token" type="password" autocomplete="off" value="${esc(s.lichessToken ?? "")}" placeholder="lip_…" />
@@ -260,6 +276,28 @@ function settingsPage() {
     <button class="btn danger" id="wipe">Reset everything</button>
   </div>`;
   const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+  // Board look: applied and saved on click, with a live preview.
+  const preview = () => {
+    const set = `${import.meta.env.BASE_URL}cm/pieces/${currentPieceSet()}.svg`;
+    const rows = [["br", "bn", "bb", "bq", "bk", "bp"], ["wp", "wk", "wq", "wb", "wn", "wr"]];
+    $("bp").innerHTML = rows
+      .map((r, y) => r.map((p, x) => `<span class="${(x + y) % 2 ? "d" : "l"}"><svg viewBox="0 0 40 40"><use href="${set}#${p}"/></svg></span>`).join(""))
+      .join("");
+  };
+  preview();
+  document.querySelectorAll<HTMLButtonElement>("[data-theme]").forEach((b) => (b.onclick = () => {
+    s.boardTheme = b.dataset.theme;
+    save();
+    applyBoardTheme();
+    document.querySelectorAll("[data-theme]").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+  }));
+  document.querySelectorAll<HTMLButtonElement>("[data-pieces]").forEach((b) => (b.onclick = () => {
+    s.pieceSet = b.dataset.pieces;
+    save();
+    document.querySelectorAll<HTMLButtonElement>("[data-pieces]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", String(x === b)); });
+    preview();
+  }));
+  $("premoves").onchange = () => { s.premoves = $("premoves").checked; save(); };
   $("delay").oninput = () => ($("dv").textContent = $("delay").value);
   $("save").onclick = () => {
     setToken($("token").value);
