@@ -106,11 +106,11 @@ function repPage(id: string) {
       <a class="btn" href="#/edit/${rep.id}">${icon("pencil")}Edit moves</a>
       <details class="menu" id="rep-menu">
         <summary class="btn icon-btn" aria-label="More actions">${icon("more")}</summary>
-        <div class="menu-pop" role="menu">
-          <button role="menuitem" id="b-pgn">${icon("download")}Export PGN</button>
-          <button role="menuitem" id="b-rename">${icon("pencil")}Rename</button>
+        <div class="menu-pop">
+          <button id="b-pgn">${icon("download")}Export PGN</button>
+          <button id="b-rename">${icon("pencil")}Rename</button>
           <hr />
-          <button role="menuitem" class="danger" id="b-delete">${icon("trash")}Delete repertoire</button>
+          <button class="danger" id="b-delete">${icon("trash")}Delete repertoire</button>
         </div>
       </details>
     </div>
@@ -140,7 +140,10 @@ function repPage(id: string) {
       .join("")}</tbody>
   </table></div>
   ${!s.lines.length ? `<p class="muted">No lines yet. <a href="#/edit/${rep.id}">Add some moves</a>.</p>` : ""}`;
-  document.getElementById("b-pgn")!.onclick = () => download(`${rep.name.replace(/\W+/g, "_")}.pgn`, toPgn(rep));
+  document.getElementById("b-pgn")!.onclick = () => {
+    (document.getElementById("rep-menu") as HTMLDetailsElement).open = false;
+    download(`${rep.name.replace(/\W+/g, "_")}.pgn`, toPgn(rep));
+  };
   document.getElementById("b-rename")!.onclick = () => {
     const n = prompt("New name", rep.name);
     if (n && n.trim()) { rep.name = n.trim(); save(); repPage(id); }
