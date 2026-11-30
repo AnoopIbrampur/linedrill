@@ -20,6 +20,6 @@ export const reti: Starter = {
 3. Bg2 c6 4. O-O Bg4 5. d3 Nbd7 6. Nbd2 e5 7. e4 {Fight for the centre once Black has committed.}
 *
 
-1. Nf3 c5 2. c4 {Symmetrical English territory.} Nf6 3. Nc3 Nc6 4. g3 d5 5. cxd5 Nxd5 6. Bg2 Nc7 7. O-O e5 {Black builds the Maróczy-style bind;} 8. d3 {now a3, Rb1 and b4 on the queenside.}
+1. Nf3 c5 2. c4 {Symmetrical English territory.} Nf6 3. Nc3 Nc6 4. g3 d5 5. cxd5 Nxd5 6. Bg2 Nc7 7. O-O e5 {Black clamps d4 with c5 and e5.} 8. d3 {Now a3, Rb1 and b4 to undermine the c5 pawn.}
 *`,
 };
