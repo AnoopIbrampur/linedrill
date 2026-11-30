@@ -60,6 +60,17 @@ describe("starter repertoires", () => {
       // every user move in a line should be the only user option at that point (true repertoire)
       for (const l of lines) expect(l.userMoves).toBeGreaterThan(0);
     });
+    it(`${s.name} gives exactly one answer wherever it's your move`, () => {
+      const root = parsePgn(s.pgn).root;
+      const bad: string[] = [];
+      const walk = (nodes: typeof root, ply: number, path: string[]) => {
+        const mine = (ply % 2 === 0 ? "w" : "b") === s.side;
+        if (mine && nodes.length > 1) bad.push(`${path.join(" ") || "start"} -> ${nodes.map((n) => n.san).join("/")}`);
+        for (const n of nodes) walk(n.children, ply + 1, [...path, n.san]);
+      };
+      walk(root, 0, []);
+      expect(bad).toEqual([]);
+    });
   }
 });
 
