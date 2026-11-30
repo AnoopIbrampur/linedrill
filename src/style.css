@@ -94,9 +94,14 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
   position: sticky; top: 0; z-index: 40; height: var(--header-h);
   display: flex; align-items: center; justify-content: space-between; gap: var(--s4);
   padding: 0 max(var(--s6), env(safe-area-inset-left));
+  border-bottom: 0.5px solid var(--sep);
+  isolation: isolate;
+}
+/* Material lives on a pseudo-element: a backdrop-filter on .top itself would trap the fixed tab bar inside it. */
+.top::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
   background: rgb(var(--bg-rgb) / .72);
   -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 0.5px solid var(--sep);
 }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font: 650 1.0625rem/1 var(--font-display); letter-spacing: -0.02em; }
 .brand:hover { text-decoration: none; }
@@ -385,6 +390,11 @@ input[type="file"] { min-height: 0; padding: 8px; font-size: 0.875rem; }
   .top nav a:hover, .top nav a[aria-current="page"] { background: none; }
   .top nav a[aria-current="page"] { color: var(--tint-text); }
   .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  /* Tag filters: one swipeable row instead of a wall of chips */
+  .lib-tags { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--s4)) var(--s5); padding: 2px var(--s4); scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 24px), transparent); }
+  .lib-tags::-webkit-scrollbar { display: none; }
+  .lib-tags .tag-chip { flex: none; }
+  .search { max-width: none; }
   .kpis { grid-template-columns: repeat(2, 1fr); }
   .kpi:nth-child(3)::before { display: none; }
   .kpi:nth-child(n+3) { border-top: 0.5px solid var(--sep); }
@@ -408,7 +418,7 @@ input[type="file"] { min-height: 0; padding: 8px; font-size: 0.875rem; }
   .btn:active, .chip:active, a.card:active, .mode:active { transform: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .top, .top nav, .menu-pop, .toast { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .top::before, .top nav, .menu-pop, .toast { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-contrast: more) {
   :root { --sep: rgb(0 0 0 / .45); --muted: #3a3a3c; }

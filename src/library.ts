@@ -21,7 +21,7 @@ let tag = "";
 export function renderLibrary() {
   const allTags = [...new Set(STARTERS.flatMap((s) => s.tags))].sort();
   app().innerHTML = `
-  <a class="back" href="#/">${icon("chevronLeft")}Home</a>
+  <a class="back" href="#/">${icon("chevronLeft")}Repertoires</a>
   <h1>Opening library</h1>
   <p class="muted">${STARTERS.length} ready-made repertoires with notes. Add one, then train it or edit it to taste.</p>
   <div class="lib-controls">
@@ -31,7 +31,7 @@ export function renderLibrary() {
     <label class="search">${icon("search")}<input id="lib-q" type="search" aria-label="Search openings" placeholder="Search: Sicilian, gambit, 1.d4…" value="${esc(query)}" /></label>
     <span class="muted small" id="lib-count" aria-live="polite"></span>
   </div>
-  <div class="tag-row">${allTags.map((t) => `<button class="chip tag-chip ${tag === t ? "on" : ""}" aria-pressed="${tag === t}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+  <div class="tag-row lib-tags" role="group" aria-label="Filter by tag">${allTags.map((t) => `<button class="chip tag-chip ${tag === t ? "on" : ""}" aria-pressed="${tag === t}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}</div>
   <div class="cards" id="lib-cards"></div>`;
 
   const draw = () => {
