@@ -461,3 +461,4 @@ input[type="file"] { min-height: 0; padding: 8px; font-size: 0.875rem; }
 @media (max-width: 900px) { .board-col { max-width: 640px; } }
 @media (pointer: coarse) { .mv { padding: 10px 10px; } }
 .mv.ahead { color: var(--faint); font-weight: 500; }
+@media (hover: none) { .keys { display: none; } }
