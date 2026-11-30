@@ -86,7 +86,7 @@ code { font: 0.8125rem/1.45 var(--mono); letter-spacing: 0; }
 [hidden] { display: none !important; }
 
 /* Focus: always visible for keyboard users */
-:focus-visible { outline: 3px solid color-mix(in srgb, var(--tint) 70%, transparent); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--tint) 70%, transparent); outline-offset: 2px; }
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offset: 0; }
 
 /* ---------- App chrome ---------- */
@@ -285,7 +285,7 @@ select { appearance: none; background: var(--surface-2) url("data:image/svg+xml,
 /* ---------- Training ---------- */
 .train { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s6); align-items: start; }
 .board-col { width: 100%; max-width: min(78vh, 760px); justify-self: center; }
-.board { width: 100%; aspect-ratio: 1; border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-2); }
+.board { width: 100%; aspect-ratio: 1; box-shadow: var(--shadow-2); } /* no overflow:hidden: it would clip dragged pieces */
 .board-nav { display: flex; gap: var(--s2); justify-content: center; margin-top: var(--s3); }
 .panel { background: var(--surface); border-radius: var(--r-xl); padding: var(--s5); position: sticky; top: calc(var(--header-h) + var(--s4)); box-shadow: var(--shadow-1); }
 .panel h2 { margin-top: var(--s1); }
