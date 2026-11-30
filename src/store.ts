@@ -16,16 +16,17 @@ export interface Data {
   repertoires: Repertoire[];
   // progress[repId][lineId]
   progress: Record<string, Record<string, LineState>>;
-  settings: { lichessToken?: string; sound?: boolean; autoplayDelay?: number; premoves?: boolean; boardTheme?: string; pieceSet?: string };
+  settings: { lichessToken?: string; sound?: boolean; autoplayDelay?: number; premoves?: boolean; boardTheme?: string; pieceSet?: string; botLevel?: string; botColor?: "w" | "b" | "random" };
   stats: {
     days: Record<string, number>; // yyyy-mm-dd -> lines trained
     timeTrialBest: Record<string, number>;
     puzzleBest: Record<string, number>; // best solve streak per repertoire
+    bot: Record<string, { w: number; l: number; d: number }>; // record vs the practice bot, per level
   };
 }
 
 function empty(): Data {
-  return { repertoires: [], progress: {}, settings: { sound: true, autoplayDelay: 450 }, stats: { days: {}, timeTrialBest: {}, puzzleBest: {} } };
+  return { repertoires: [], progress: {}, settings: { sound: true, autoplayDelay: 450 }, stats: { days: {}, timeTrialBest: {}, puzzleBest: {}, bot: {} } };
 }
 
 function revive(d: Data): Data {
