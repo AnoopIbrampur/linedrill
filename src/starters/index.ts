@@ -1,0 +1,17 @@
+// Starter repertoires. Lines are standard opening theory; notes are written for this app.
+export type { Starter } from "./types";
+import type { Starter } from "./types";
+import { italian } from "./italian";
+import { london } from "./london";
+import { caroKann } from "./caroKann";
+import { qgd } from "./qgd";
+
+export const STARTERS: Starter[] = [
+  italian,
+  london,
+  caroKann,
+  qgd,
+];
+
+/** Seeded into a brand-new user's list; the rest live in the library. */
+export const DEFAULT_STARTERS = ["starter-italian", "starter-london", "starter-caro", "starter-qgd"];

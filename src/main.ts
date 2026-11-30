@@ -1,7 +1,7 @@
 import "./style.css";
 import { data, exportJson, importJson, progressOf, relTime, save, streak, today } from "./store";
 import { app, addStarter, createRepertoire, download, esc, go, pieceIcon, repById, repStats, sideLabel, toast } from "./ui";
-import { STARTERS } from "./starters";
+import { STARTERS, DEFAULT_STARTERS } from "./starters";
 import { renderTrain, stopTraining, type Mode } from "./train";
 import { renderEditor, stopEditor } from "./editor";
 import { listLines, toPgn, countNodes } from "./tree";
@@ -9,7 +9,7 @@ import { fetchStudyPgn, setToken } from "./lichess";
 
 // Seed the starter repertoires on first run.
 if (!localStorage.getItem("linedrill:seeded")) {
-  for (const s of STARTERS) addStarter(s.id);
+  for (const id of DEFAULT_STARTERS) addStarter(id);
   localStorage.setItem("linedrill:seeded", "1");
 }
 
