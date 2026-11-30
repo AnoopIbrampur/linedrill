@@ -38,14 +38,23 @@ function home() {
   const st = streak();
   const trainedToday = data.stats.days[today()] ?? 0;
   const missing = STARTERS.filter((s) => !data.repertoires.some((r) => r.id === s.id));
+  // One clear next step: review what's due, else learn something new.
+  const mostDue = [...reps].sort((a, b) => b.s.due.length - a.s.due.length)[0];
+  const mostFresh = [...reps].sort((a, b) => b.s.fresh.length - a.s.fresh.length)[0];
+  const cta = due
+    ? `<a class="btn primary big" href="#/train/${mostDue.r.id}/practice">${icon("practice")}Review ${mostDue.s.due.length} due in ${esc(mostDue.r.name)}</a>`
+    : fresh
+      ? `<a class="btn primary big" href="#/train/${mostFresh.r.id}/learn">${icon("learn")}Learn a new ${esc(mostFresh.r.name)} line</a>`
+      : `<a class="btn primary big" href="#/library">${icon("library")}Pick an opening</a>`;
   app().innerHTML = `
   <section class="hero">
     <div>
       <h1>Know your openings cold.</h1>
       <p class="muted">Play every move yourself. Spaced repetition brings each line back right before you'd forget it.</p>
+      <div class="hero-cta">${cta}</div>
     </div>
     <div class="kpis">
-      <div class="kpi"><b>${due}</b><span>due now</span></div>
+      <div class="kpi ${due ? "hot" : ""}"><b>${due}</b><span>due now</span></div>
       <div class="kpi"><b>${fresh}</b><span>new lines</span></div>
       <div class="kpi"><b>${st}</b><span>${st ? icon("flame") : ""}day streak</span></div>
       <div class="kpi"><b>${trainedToday}</b><span>lines today</span></div>
@@ -67,7 +76,7 @@ function home() {
     ${!reps.length ? `<p class="muted">No repertoires yet. Create one or add some from the library below.</p>` : ""}
   </div>
   <a class="lib-banner" href="#/library">
-    <div><b>Opening library</b><span class="muted small">${STARTERS.length} ready-made repertoires · ${missing.length} not added yet</span></div>
+    <div><span class="mode-ico learn">${icon("library")}</span><div><b>Opening library</b><span class="muted small">${STARTERS.length} ready-made repertoires · ${missing.length} not added yet</span></div></div>
     <span class="btn">Browse${icon("chevronRight")}</span>
   </a>`;
 }

@@ -418,3 +418,5 @@ input[type="file"] { min-height: 0; padding: 8px; font-size: 0.875rem; }
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
   :root { --sep: rgb(255 255 255 / .5); --muted: #d1d1d6; }
 }
+.hero-cta { margin-top: var(--s5); }
+.hero-cta .btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
