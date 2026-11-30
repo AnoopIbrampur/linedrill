@@ -1,0 +1,46 @@
+# LineDrill
+
+A free chess opening trainer. Build a repertoire, then train it by playing the moves yourself, with spaced repetition (FSRS) deciding when each line comes back.
+
+Everything runs in the browser. There's no account and no server, and your data stays in localStorage (export a JSON backup from Settings).
+
+## Features
+
+- **Repertoires as move trees.** One side per repertoire. Your side has one move per position, the opponent can have as many replies as you want to prepare. Every root-to-leaf path is a trainable line.
+- **Five training modes**
+  - **Learn**: new lines. First pass shows an arrow and the note for each of your moves, second pass is from memory. Passing it creates the FSRS card.
+  - **Practice**: the FSRS due queue. A wrong move grades *Again*, a hint grades *Hard*, clean grades *Good*, and fast & clean grades *Easy*.
+  - **Drill**: random lines, no scheduling, clean-streak counter.
+  - **Time Trial**: 2 minutes, +1 per correct move, a mistake costs 5 s, best score saved per repertoire.
+  - **Arena**: rated games (start 950, per repertoire, unlocks after 2 learned lines). One wrong move loses. With a Lichess token, opponents sample the moves real Lichess players make at your rating. When they leave your repertoire, you win and the position is logged under **Gaps** so you can add an answer in one click.
+- **Wrong moves explained.** You see the repertoire move with its note, and you're told when a move is another line of your own repertoire.
+- **Import**: paste or upload PGN (nested variations become separate lines, `{comments}` become notes), or import a public/unlisted Lichess study.
+- **Editor**: play moves on the board to add them, write notes, prune branches, merge more PGN, export the whole repertoire as PGN.
+- **Four starter repertoires** (Italian, London, Caro-Kann, QGD) with original notes.
+- Day streak, due counts, keyboard shortcuts (`H` hint, `Enter` next, `Esc` back), and it works on mobile.
+
+## Lichess explorer token
+
+The Lichess opening explorer now requires authentication. To have Arena use real-player moves, create a personal token at <https://lichess.org/account/oauth/token/create> with **no scopes**, and paste it in Settings. It is stored only in your browser. Without a token, Arena opponents choose among your own prepared replies.
+
+## Run
+
+```bash
+npm install
+npm run dev      # http://localhost:5199
+npm test         # tree/PGN unit tests
+npm run build    # static site in dist/
+```
+
+## Not included (yet)
+
+- Puzzles mode
+- A coverage score of the whole repertoire against Lichess games (Arena's gap log covers part of this)
+- Cloud sync between devices (use export/import)
+
+## Credits
+
+- Board: [cm-chessboard](https://github.com/shaack/cm-chessboard) (MIT). Pieces: "staunty" set from Lichess (CC BY-NC-SA 4.0).
+- Rules: [chess.js](https://github.com/jhlywa/chess.js) (BSD-2). PGN: [@mliebelt/pgn-parser](https://github.com/mliebelt/pgn-parser) (Apache-2.0). Scheduling: [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) (MIT).
+
+Code: MIT.
