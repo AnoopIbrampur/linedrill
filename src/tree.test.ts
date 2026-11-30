@@ -97,3 +97,31 @@ describe("cleanComment", () => {
     expect(r.root[0].comment).toBe("Take space.");
   });
 });
+
+import { pickPuzzle } from "./tree";
+
+describe("pickPuzzle", () => {
+  const white = rep("1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 *");
+  const wLine = listLines(white)[0];
+  it("starts on a user move past the first move", () => {
+    for (const r of [0, 0.3, 0.6, 0.99]) {
+      const p = pickPuzzle(wLine, "w", () => r);
+      expect(p.fromPly % 2).toBe(0);
+      expect(p.fromPly).toBeGreaterThanOrEqual(2);
+      expect(p.userMoves).toBeGreaterThanOrEqual(1);
+      expect(p.userMoves).toBeLessThanOrEqual(3);
+    }
+  });
+  it("caps the number of moves at what's left in the line", () => {
+    const p = pickPuzzle(wLine, "w", () => 0.99); // last user ply: 4.c3
+    expect(wLine.nodes[p.fromPly].san).toBe("c3");
+    expect(p.userMoves).toBe(1);
+  });
+  it("works for black and for very short lines", () => {
+    const b = rep("1. e4 c6 2. d4 d5 *", "b");
+    const p = pickPuzzle(listLines(b)[0], "b", () => 0);
+    expect(p.fromPly).toBe(3);
+    const short = rep("1. e4 c6 *", "b");
+    expect(pickPuzzle(listLines(short)[0], "b", () => 0).fromPly).toBe(1);
+  });
+});

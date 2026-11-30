@@ -207,3 +207,22 @@ export function cleanComment(c: string | undefined): string | undefined {
   const s = c.replace(/\[%[^\]]*\]/g, "").replace(/\s+/g, " ").trim();
   return s || undefined;
 }
+
+export interface PuzzleSpec {
+  line: Line;
+  fromPly: number; // index of the first user move to find
+  userMoves: number; // how many user moves the puzzle asks for
+}
+
+/**
+ * Pick a puzzle from a line: a position mid-line where it's the user's move.
+ * Skips the opening move(s) so the position isn't trivial; asks for up to `maxMoves` user moves.
+ */
+export function pickPuzzle(line: Line, side: Side, rng: () => number = Math.random, maxMoves = 3): PuzzleSpec {
+  const userPlies = line.nodes.map((_, i) => i).filter((i) => sideOfPly(i) === side);
+  const deep = userPlies.filter((i) => i >= 2);
+  const pool = deep.length ? deep : userPlies;
+  const fromPly = pool[Math.floor(rng() * pool.length)];
+  const remaining = userPlies.filter((i) => i >= fromPly).length;
+  return { line, fromPly, userMoves: Math.min(maxMoves, remaining) };
+}
