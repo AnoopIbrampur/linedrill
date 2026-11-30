@@ -63,22 +63,27 @@ export function moveRows(startFen: string, sans: string[]): MoveRow[] {
   return rows;
 }
 
-export function renderMoveList(el: HTMLElement, board: Board) {
-  const rows = moveRows(board.startFen, board.history.map((h) => h.san));
+/** Render numbered move rows; `cur` = plies shown (0 = start). Moves after `cur` are drawn dimmed. */
+export function renderRows(el: HTMLElement, startFen: string, sans: string[], cur: number, onPick: (i: number) => void, empty = "Moves will appear here.") {
+  const rows = moveRows(startFen, sans);
   if (!rows.length) {
-    el.innerHTML = `<p class="moves-empty muted small">Moves will appear here.</p>`;
+    el.innerHTML = `<p class="moves-empty muted small">${esc(empty)}</p>`;
     return;
   }
   const cell = (m?: { san: string; i: number }) =>
-    m ? `<button class="mv ${m.i === board.view ? "cur" : ""}" data-i="${m.i}" aria-current="${m.i === board.view}">${esc(m.san)}</button>` : `<span class="mv empty">…</span>`;
+    m ? `<button class="mv ${m.i === cur ? "cur" : m.i > cur ? "ahead" : ""}" data-i="${m.i}" aria-current="${m.i === cur}">${esc(m.san)}</button>` : `<span class="mv empty">…</span>`;
   el.innerHTML = rows.map((r) => `<div class="mrow"><span class="mnum">${r.num}.</span>${cell(r.w)}${cell(r.b)}</div>`).join("");
-  el.querySelectorAll<HTMLButtonElement>(".mv[data-i]").forEach((b) => (b.onclick = () => board.goto(+b.dataset.i!)));
-  const cur = el.querySelector<HTMLElement>(".mv.cur");
-  if (cur) {
+  el.querySelectorAll<HTMLButtonElement>(".mv[data-i]").forEach((b) => (b.onclick = () => onPick(+b.dataset.i!)));
+  const c = el.querySelector<HTMLElement>(".mv.cur");
+  if (c) {
     // keep the current move visible without scrolling the page
-    const top = cur.offsetTop - el.offsetTop;
-    if (top < el.scrollTop || top > el.scrollTop + el.clientHeight - cur.offsetHeight) el.scrollTop = top - el.clientHeight / 2;
-  } else if (board.live) el.scrollTop = el.scrollHeight;
+    const top = c.offsetTop - el.offsetTop;
+    if (top < el.scrollTop || top > el.scrollTop + el.clientHeight - c.offsetHeight) el.scrollTop = top - el.clientHeight / 2;
+  } else if (cur === sans.length) el.scrollTop = el.scrollHeight;
+}
+
+export function renderMoveList(el: HTMLElement, board: Board) {
+  renderRows(el, board.startFen, board.history.map((h) => h.san), board.view, (i) => board.goto(i));
 }
 
 // ---------- Player bars ----------

@@ -460,3 +460,4 @@ input[type="file"] { min-height: 0; padding: 8px; font-size: 0.875rem; }
 .reviewing #board { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tint) 55%, transparent), var(--shadow-2); }
 @media (max-width: 900px) { .board-col { max-width: 640px; } }
 @media (pointer: coarse) { .mv { padding: 10px 10px; } }
+.mv.ahead { color: var(--faint); font-weight: 500; }
