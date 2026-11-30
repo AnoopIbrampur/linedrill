@@ -222,7 +222,7 @@ export function renderPlay() {
       // a beginner that answers instantly feels robotic: always "think" a little
       const wait = Math.max(0, 450 + Math.random() * 400 - (Date.now() - started));
       setTimeout(async () => {
-        if (!alive || g !== gameId || id !== reqId || board.fen !== fen || !san) return;
+        if (!alive || g !== gameId || id !== reqId || board.fen !== fen || board.turn() === me || !san) return;
         await board.play(san);
         if (!alive || g !== gameId) return;
             const r = gameOver();
