@@ -20,11 +20,12 @@ export interface Data {
   stats: {
     days: Record<string, number>; // yyyy-mm-dd -> lines trained
     timeTrialBest: Record<string, number>;
+    puzzleBest: Record<string, number>; // best solve streak per repertoire
   };
 }
 
 function empty(): Data {
-  return { repertoires: [], progress: {}, settings: { sound: true, autoplayDelay: 450 }, stats: { days: {}, timeTrialBest: {} } };
+  return { repertoires: [], progress: {}, settings: { sound: true, autoplayDelay: 450 }, stats: { days: {}, timeTrialBest: {}, puzzleBest: {} } };
 }
 
 function revive(d: Data): Data {
@@ -109,6 +110,15 @@ export function ratingFor(mistakes: number, hints: number, secondsPerMove: numbe
   if (hints > 0) return Rating.Hard;
   if (secondsPerMove < 1.8) return Rating.Easy;
   return Rating.Good;
+}
+
+/** A missed puzzle: bring the line back for review now (no lapse recorded). */
+export function flagDue(repId: string, lineId: string): boolean {
+  const st = progressOf(repId)[lineId];
+  if (!st) return false;
+  st.card = { ...st.card, due: new Date() };
+  save();
+  return true;
 }
 
 export function nextIntervalText(repId: string, lineId: string): string {
