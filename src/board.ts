@@ -260,9 +260,11 @@ export class Board {
     this.cb.addMarker(MARKER_TYPE.circlePrimary, sq);
   }
 
-  arrow(from: string, to: string, kind: "good" | "bad" | "info" = "good") {
+  /** Draw an arrow. By default it first returns to the live position (training hints); pass
+   *  `snap: false` to annotate the position being viewed (game review). */
+  arrow(from: string, to: string, kind: "good" | "bad" | "info" = "good", snap = true) {
     const t = kind === "good" ? ARROW_TYPE.success : kind === "bad" ? ARROW_TYPE.danger : ARROW_TYPE.info;
-    this.snapToLive();
+    if (snap) this.snapToLive();
     this.cb.addArrow(t, from, to);
   }
 

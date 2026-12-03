@@ -174,7 +174,7 @@ export function startReview(o: {
     if (m.bestSan && m.cls !== "best" && m.cls !== "book" && m.bestSan !== m.san) {
       try {
         const bm = new Chess(fens[i - 1]).move(m.bestSan);
-        board.arrow(bm.from, bm.to, "good");
+        board.arrow(bm.from, bm.to, "good", false);
         better = ` Best was <b>${esc(moveNo(m.ply, m.color) + m.bestSan)}</b>.`;
       } catch {
         /* engine move no longer parses: skip the arrow */
