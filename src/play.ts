@@ -178,7 +178,7 @@ export function renderPlay() {
     rv = startReview({
       board,
       me,
-      names: { [me]: "You", [me === "w" ? "b" : "w"]: botName() } as Record<Side, string>,
+      names: { [me]: "You", [me === "w" ? "b" : "w"]: `Bot · ${levelInfo(gameLevel).name}` } as Record<Side, string>,
       el: $("review"),
       onExit: closeReview,
       onNewGame: () => { closeReview(); newGame(); },

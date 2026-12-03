@@ -528,7 +528,8 @@ input[type="file"] { min-height: 0; padding: 8px; font-size: 0.875rem; }
 .rv-progress { margin: var(--s4) 0; padding: var(--s4); background: var(--surface-2); border-radius: var(--r-md); }
 .rv-progress .bar span { transition: width 200ms linear; }
 .rv-accs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin: var(--s4) 0 var(--s3); }
-.rv-acc { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--s3); background: var(--surface-2); border-radius: var(--r-md); text-align: center; }
+.rv-acc { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--s3); background: var(--surface-2); border-radius: var(--r-md); text-align: center; }
+.rv-acc > .small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rv-acc b { font-size: 1.75rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .rv-acc:first-child b { color: var(--tint-text, var(--tint)); }
 .rv-graph { position: relative; height: 72px; border-radius: var(--r-sm, 8px); overflow: hidden; background: #3a3a3c; cursor: pointer; margin-bottom: var(--s3); }
