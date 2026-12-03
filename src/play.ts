@@ -6,6 +6,7 @@ import { app, esc } from "./ui";
 import { icon } from "./icons";
 import { sfx } from "./sfx";
 import { mountGameUI, navHtml, navKey } from "./gameui";
+import { startReview, type ReviewHandle } from "./reviewPanel";
 import { Chess } from "chess.js";
 import { LEVELS, levelInfo, type Analysis, type Level } from "./bot/engine";
 import type { BotReply, BotRequest } from "./bot/worker";
@@ -42,6 +43,8 @@ export function renderPlay() {
       ${navHtml()}
     </div>
     <aside class="panel">
+      <div id="review" class="review" hidden></div>
+      <div id="game-top">
       <h2>Play the bot</h2>
       <p class="muted small">A full game against the computer. It opens with lines from the library, so you can try your repertoire out.</p>
       <div id="status" class="status" aria-live="polite"></div>
@@ -51,8 +54,9 @@ export function renderPlay() {
         <button class="btn" id="b-resign">${icon("flag")}Resign</button>
       </div>
       <label class="check eval-toggle"><input id="evaltoggle" type="checkbox" ${data.settings.evalBar !== false ? "checked" : ""}/> Evaluation bar</label>
+      </div>
       <div class="moves" id="moves" aria-label="Moves played"></div>
-      <div class="bot-setup">
+      <div class="bot-setup" id="game-bottom">
         <span class="lbl" id="lvl-lbl">Level</span>
         <div class="levels" role="radiogroup" aria-labelledby="lvl-lbl">
           ${LEVELS.map((l) => `<button class="level" role="radio" data-level="${l.id}" aria-checked="${l.id === level}">
@@ -85,6 +89,7 @@ export function renderPlay() {
   let over: Result | null = null;
   let alive = true;
   let hints = 0;
+  let rv: ReviewHandle | null = null;
 
   // ---- Analysis (eval bar + hints) on its own worker, so it never delays the bot's moves ----
   const aworker = new Worker(new URL("./bot/worker.ts", import.meta.url), { type: "module" });
@@ -163,7 +168,34 @@ export function renderPlay() {
   }
 
   const botName = () => `Bot · ${levelInfo(gameLevel).name} (~${levelInfo(gameLevel).elo})`;
-  const redraw = mountGameUI(app(), board, (side) => (side === me ? "You" : botName()));
+  const redraw = mountGameUI(app(), board, (side) => (side === me ? "You" : botName()), { decorate: () => rv?.decorate ?? null });
+
+  function openReview() {
+    if (rv || board.history.length < 2) return;
+    $("game-top").hidden = true;
+    $("game-bottom").hidden = true;
+    app().querySelector(".play")!.classList.add("reviewing-game");
+    rv = startReview({
+      board,
+      me,
+      names: { [me]: "You", [me === "w" ? "b" : "w"]: botName() } as Record<Side, string>,
+      el: $("review"),
+      onExit: closeReview,
+      onNewGame: () => { closeReview(); newGame(); },
+      onAnalysis: (fen, a) => { cache.set(fen, a); if (fen === board.fenAt(board.view)) updateEval(); },
+      redrawMoves: () => redraw(),
+    });
+  }
+  function closeReview() {
+    if (!rv) return;
+    const h = rv;
+    rv = null;
+    h.stop();
+    $("game-top").hidden = false;
+    $("game-bottom").hidden = false;
+    app().querySelector(".play")!.classList.remove("reviewing-game");
+    board.last();
+  }
 
   const setStatus = (html: string) => (status.innerHTML = html);
   const updateButtons = () => {
@@ -196,7 +228,10 @@ export function renderPlay() {
     document.querySelector(`[data-rec="${gameLevel}"]`)!.textContent = recordText(gameLevel);
     if (r.score === 1) sfx.win();
     const cls = r.score === 1 ? "good" : r.score === 0 ? "bad" : "";
-    setStatus(`<div class="big ${cls}">${r.score === 1 ? "You won" : r.score === 0 ? "You lost" : "Draw"}</div><p class="muted small">${esc(r.text)}${hints ? ` ${hints} hint${hints > 1 ? "s" : ""} used.` : ""}</p>`);
+    setStatus(`<div class="big ${cls}">${r.score === 1 ? "You won" : r.score === 0 ? "You lost" : "Draw"}</div><p class="muted small">${esc(r.text)}${hints ? ` ${hints} hint${hints > 1 ? "s" : ""} used.` : ""}</p>
+      ${board.history.length >= 2 ? `<button class="btn primary" id="b-review">${icon("target")}Game review</button>` : ""}`);
+    const rb = document.getElementById("b-review");
+    if (rb) rb.onclick = openReview;
     updateButtons();
   }
 
@@ -225,7 +260,7 @@ export function renderPlay() {
         if (!alive || g !== gameId || id !== reqId || board.fen !== fen || board.turn() === me || !san) return;
         await board.play(san);
         if (!alive || g !== gameId) return;
-            const r = gameOver();
+        const r = gameOver();
         if (r) return finish(r);
         yourTurn();
         board.enableInput(me, onUserMove); // also fires a queued premove
@@ -236,6 +271,7 @@ export function renderPlay() {
   }
 
   async function newGame() {
+    closeReview();
     gameId++;
     reqId++; // drop any pending reply
     over = null;
@@ -318,6 +354,7 @@ export function renderPlay() {
   cleanup = () => {
     alive = false;
     window.removeEventListener("keydown", onKey);
+    rv?.stop();
     worker.terminate();
     aworker.terminate();
     board.destroy();

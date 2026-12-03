@@ -519,3 +519,52 @@ input[type="file"] { min-height: 0; padding: 8px; font-size: 0.875rem; }
 #b-hint.busy { opacity: .6; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .eb-fill { transition: none; } }
 @media (prefers-contrast: more) { .evalbar { box-shadow: 0 0 0 1px var(--text); } }
+
+/* ---------- Game review ---------- */
+.review { --rv-best: #5d9e3a; --rv-excellent: #7aa83f; --rv-good: #8aa66d; --rv-book: #a07d5a; --rv-inaccuracy: #e0a800; --rv-mistake: #e07b1f; --rv-blunder: #d63a2f; }
+.play { --rv-best: #5d9e3a; --rv-excellent: #7aa83f; --rv-good: #8aa66d; --rv-book: #a07d5a; --rv-inaccuracy: #e0a800; --rv-mistake: #e07b1f; --rv-blunder: #d63a2f; }
+.rv-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.rv-head h2 { margin: 0; }
+.rv-progress { margin: var(--s4) 0; padding: var(--s4); background: var(--surface-2); border-radius: var(--r-md); }
+.rv-progress .bar span { transition: width 200ms linear; }
+.rv-accs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin: var(--s4) 0 var(--s3); }
+.rv-acc { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--s3); background: var(--surface-2); border-radius: var(--r-md); text-align: center; }
+.rv-acc b { font-size: 1.75rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.rv-acc:first-child b { color: var(--tint-text, var(--tint)); }
+.rv-graph { position: relative; height: 72px; border-radius: var(--r-sm, 8px); overflow: hidden; background: #3a3a3c; cursor: pointer; margin-bottom: var(--s3); }
+.rv-graph svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rv-area { fill: #f2f2f2; }
+.rv-mid { stroke: #8e8e93; stroke-width: 0.6; vector-effect: non-scaling-stroke; stroke-dasharray: 3 3; }
+.rv-dot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; box-shadow: 0 0 0 1.5px #fff; pointer-events: none; }
+.rv-cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--tint); pointer-events: none; transition: left 160ms var(--ease-out); }
+.rv-badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 3px; border-radius: 9px; font: 800 10px/1 var(--font); color: #fff; letter-spacing: -0.04em; flex: none; }
+.rv-badge .ico { width: 11px; height: 11px; }
+.rv-best { background: var(--rv-best); } .rv-excellent { background: var(--rv-excellent); } .rv-good { background: var(--rv-good); }
+.rv-book { background: var(--rv-book); } .rv-inaccuracy { background: var(--rv-inaccuracy); } .rv-mistake { background: var(--rv-mistake); } .rv-blunder { background: var(--rv-blunder); }
+.mv.rv-mv { background: none; display: inline-flex; align-items: center; gap: 5px; }
+.mv.rv-mv.cur { background: var(--tint); }
+.mv.rv-inaccuracy:not(.cur) { color: var(--rv-inaccuracy); } .mv.rv-mistake:not(.cur) { color: var(--rv-mistake); } .mv.rv-blunder:not(.cur) { color: var(--rv-blunder); }
+.mv .rv-badge { min-width: 16px; height: 16px; font-size: 9px; }
+.coach { padding: var(--s3) var(--s4); background: var(--surface-2); border-radius: var(--r-md); min-height: 56px; border-left: 4px solid transparent; }
+.coach p { margin: 0; }
+.coach-top { display: flex; align-items: flex-start; gap: var(--s2); }
+.coach-top p { flex: 1; }
+.coach-eval { font: 600 0.8125rem/1.4 var(--font); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rv-c-best { border-left-color: var(--rv-best); } .rv-c-excellent { border-left-color: var(--rv-excellent); } .rv-c-good { border-left-color: var(--rv-good); }
+.rv-c-book { border-left-color: var(--rv-book); } .rv-c-inaccuracy { border-left-color: var(--rv-inaccuracy); } .rv-c-mistake { border-left-color: var(--rv-mistake); } .rv-c-blunder { border-left-color: var(--rv-blunder); }
+.rv-nav { margin: var(--s3) 0; flex-wrap: wrap; }
+.rv-nav .btn:disabled { opacity: .45; }
+.rv-table { margin: var(--s2) 0 var(--s4); }
+.rv-table summary { cursor: pointer; font-weight: 600; padding: var(--s2) 0; }
+.rv-table table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.rv-table td, .rv-table th { padding: 5px 4px; }
+.rv-table td:nth-child(2) { display: flex; align-items: center; gap: var(--s2); }
+.rv-table .num { width: 3em; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
+.rv-table tr + tr td { border-top: 1px solid var(--sep); }
+/* Square tints on the board, like chess.com's review colours */
+.cm-chessboard .markers .marker.rv-sq { opacity: .55; }
+.cm-chessboard .markers .marker.rv-sq-best { fill: #5d9e3a; } .cm-chessboard .markers .marker.rv-sq-excellent { fill: #7aa83f; }
+.cm-chessboard .markers .marker.rv-sq-good { fill: #8aa66d; } .cm-chessboard .markers .marker.rv-sq-book { fill: #a07d5a; }
+.cm-chessboard .markers .marker.rv-sq-inaccuracy { fill: #e0a800; } .cm-chessboard .markers .marker.rv-sq-mistake { fill: #e07b1f; }
+.cm-chessboard .markers .marker.rv-sq-blunder { fill: #d63a2f; }
+@media (prefers-reduced-motion: reduce) { .rv-cursor, .rv-progress .bar span { transition: none; } }

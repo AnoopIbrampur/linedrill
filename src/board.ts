@@ -162,6 +162,10 @@ export class Board {
     this.listeners.push(fn);
   }
 
+  offChange(fn: () => void) {
+    this.listeners = this.listeners.filter((f) => f !== fn);
+  }
+
   private emit() {
     for (const fn of this.listeners) fn();
   }
