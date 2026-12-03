@@ -65,15 +65,21 @@ export function moveRows(startFen: string, sans: string[]): MoveRow[] {
   return rows;
 }
 
+/** Optional per-move decoration (e.g. game-review badges), keyed by plies shown after the move. */
+export type Decorate = (i: number) => { cls: string; html: string } | null;
+
 /** Render numbered move rows; `cur` = plies shown (0 = start). Moves after `cur` are drawn dimmed. */
-export function renderRows(el: HTMLElement, startFen: string, sans: string[], cur: number, onPick: (i: number) => void, empty = "Moves will appear here.") {
+export function renderRows(el: HTMLElement, startFen: string, sans: string[], cur: number, onPick: (i: number) => void, empty = "Moves will appear here.", decorate?: Decorate | null) {
   const rows = moveRows(startFen, sans);
   if (!rows.length) {
     el.innerHTML = `<p class="moves-empty muted small">${esc(empty)}</p>`;
     return;
   }
-  const cell = (m?: { san: string; i: number }) =>
-    m ? `<button class="mv ${m.i === cur ? "cur" : m.i > cur ? "ahead" : ""}" data-i="${m.i}" aria-current="${m.i === cur}">${esc(m.san)}</button>` : `<span class="mv empty">…</span>`;
+  const cell = (m?: { san: string; i: number }) => {
+    if (!m) return `<span class="mv empty">…</span>`;
+    const d = decorate?.(m.i);
+    return `<button class="mv ${m.i === cur ? "cur" : m.i > cur ? "ahead" : ""} ${d?.cls ?? ""}" data-i="${m.i}" aria-current="${m.i === cur}">${d?.html ?? ""}${esc(m.san)}</button>`;
+  };
   el.innerHTML = rows.map((r) => `<div class="mrow"><span class="mnum">${r.num}.</span>${cell(r.w)}${cell(r.b)}</div>`).join("");
   el.querySelectorAll<HTMLButtonElement>(".mv[data-i]").forEach((b) => (b.onclick = () => onPick(+b.dataset.i!)));
   const c = el.querySelector<HTMLElement>(".mv.cur");
@@ -84,8 +90,8 @@ export function renderRows(el: HTMLElement, startFen: string, sans: string[], cu
   } else if (cur === sans.length) el.scrollTop = el.scrollHeight;
 }
 
-export function renderMoveList(el: HTMLElement, board: Board) {
-  renderRows(el, board.startFen, board.history.map((h) => h.san), board.view, (i) => board.goto(i));
+export function renderMoveList(el: HTMLElement, board: Board, decorate?: Decorate | null) {
+  renderRows(el, board.startFen, board.history.map((h) => h.san), board.view, (i) => board.goto(i), undefined, decorate);
 }
 
 // ---------- Player bars ----------
@@ -114,13 +120,13 @@ export function navHtml() {
 }
 
 /** Wire up controls, move list and player bars; everything re-renders when the board changes. */
-export function mountGameUI(root: HTMLElement, board: Board, names: (side: Side) => string) {
+export function mountGameUI(root: HTMLElement, board: Board, names: (side: Side) => string, opts: { decorate?: () => Decorate | null } = {}) {
   const moves = root.querySelector<HTMLElement>("#moves");
   const top = root.querySelector<HTMLElement>("#pl-top");
   const bot = root.querySelector<HTMLElement>("#pl-bot");
   const nav = root.querySelector<HTMLElement>(".game-nav");
   const draw = () => {
-    if (moves) renderMoveList(moves, board);
+    if (moves) renderMoveList(moves, board, opts.decorate?.());
     const b = board.bottom;
     const t: Side = b === "w" ? "b" : "w";
     if (top) renderPlayer(top, board, t, names(t));
